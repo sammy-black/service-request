@@ -21,6 +21,22 @@
   --accent: #91a5ff;
 }
 
+.theme-icon-light {
+  display: block;
+}
+
+.theme-icon-dark {
+  display: none;
+}
+
+.dark .theme-icon-light {
+  display: none;
+}
+
+.dark .theme-icon-dark {
+  display: block;
+}
+
 * {
   box-sizing: border-box;
 }

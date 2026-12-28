@@ -9,9 +9,11 @@ import { useQuery } from "@tanstack/react-query";
 import { format } from "date-fns";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useMemo } from "react";
+import { Maximize2, Minimize2, Search } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
@@ -57,6 +59,9 @@ export function RequestsDashboard() {
     () => new URLSearchParams(serializedParams),
     [serializedParams],
   );
+  const tableSectionRef = useRef<HTMLElement | null>(null);
+  const searchDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [isFullscreen, setIsFullscreen] = useState(false);
   const search = params.get("search") ?? "";
   const rawStatus = params.get("status");
   const status = REQUEST_STATUSES.find((item) => item === rawStatus);
@@ -118,6 +123,33 @@ export function RequestsDashboard() {
     router.replace(nextParams.size ? `/?${nextParams}` : "/", {
       scroll: false,
     });
+  };
+
+  useEffect(
+    () => () => {
+      if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current);
+    },
+    [],
+  );
+
+  useEffect(() => {
+    const updateFullscreenState = () => {
+      setIsFullscreen(document.fullscreenElement === tableSectionRef.current);
+    };
+    document.addEventListener("fullscreenchange", updateFullscreenState);
+    return () =>
+      document.removeEventListener("fullscreenchange", updateFullscreenState);
+  }, []);
+
+  const toggleFullscreen = async () => {
+    const tableSection = tableSectionRef.current;
+    if (!tableSection) return;
+
+    if (document.fullscreenElement === tableSection) {
+      await document.exitFullscreen();
+    } else {
+      await tableSection.requestFullscreen();
+    }
   };
 
   const columns = useMemo(
@@ -231,15 +263,44 @@ export function RequestsDashboard() {
         ))}
       </section>
 
-      <section className="mt-6 overflow-hidden rounded-xl border border-(--border) bg-(--surface)">
+      <section
+        className={`bg-(--surface) ${isFullscreen ? "h-screen w-screen overflow-auto rounded-none border-0" : "mt-6 overflow-hidden rounded-xl border border-(--border)"}`}
+        ref={tableSectionRef}
+      >
         <div className="flex flex-col gap-3 border-b border-(--border) p-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h2 className="font-semibold">All requests</h2>
             <p className="mt-1 text-xs text-(--muted)">
-              Search, filter, and sort the request queue.
+              Filter and sort the request queue.
             </p>
           </div>
           <div className="flex flex-col gap-2 sm:flex-row">
+            <div className="relative w-full sm:w-56 lg:w-72">
+              <Search
+                aria-hidden="true"
+                className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-(--muted)"
+              />
+              <Input
+                aria-label="Search requests"
+                className="pl-9"
+                defaultValue={search}
+                key={search}
+                onChange={(event) => {
+                  const value = event.currentTarget.value.trim();
+                  if (searchDebounceRef.current) {
+                    clearTimeout(searchDebounceRef.current);
+                  }
+                  searchDebounceRef.current = setTimeout(() => {
+                    updateParams({
+                      search: value || undefined,
+                      page: undefined,
+                    });
+                  }, 350);
+                }}
+                placeholder="Search requests"
+                type="search"
+              />
+            </div>
             <Select
               onValueChange={(value) =>
                 updateParams({
@@ -265,6 +326,22 @@ export function RequestsDashboard() {
                 ))}
               </SelectContent>
             </Select>
+            <Button
+              aria-label={
+                isFullscreen ? "Exit fullscreen table" : "View table fullscreen"
+              }
+              className="size-11 min-h-11 shrink-0 px-0 [&_svg]:size-5 [&_svg]:shrink-0"
+              onClick={() => void toggleFullscreen()}
+              title={isFullscreen ? "Exit fullscreen" : "View fullscreen"}
+              type="button"
+              variant="outline"
+            >
+              {isFullscreen ? (
+                <Minimize2 aria-hidden="true" />
+              ) : (
+                <Maximize2 aria-hidden="true" />
+              )}
+            </Button>
           </div>
         </div>
 

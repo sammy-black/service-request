@@ -1,15 +1,17 @@
 import { forwardRef, type ComponentPropsWithoutRef } from "react";
 
 export type ButtonProps = ComponentPropsWithoutRef<"button"> & {
-  variant?: "default" | "outline";
+  variant?: "default" | "ghost" | "outline";
 };
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className = "", variant = "default", type = "button", ...props }, ref) => {
-    const variantClass =
-      variant === "outline"
-        ? "border border-(--border) bg-transparent hover:bg-black/5 dark:hover:bg-white/5"
-        : "bg-(--accent) text-white hover:opacity-90";
+    const variantClass = {
+      default: "bg-(--accent) text-white hover:opacity-90",
+      ghost: "border border-transparent bg-transparent hover:bg-(--accent)/5",
+      outline:
+        "border border-(--border) bg-transparent hover:bg-black/5 dark:hover:bg-white/5",
+    }[variant];
 
     return (
       <button

@@ -19,14 +19,24 @@ export function ThemeToggle() {
   return (
     <Button
       aria-label="Toggle light and dark mode"
-      className="size-10 min-h-10 px-0"
+      className="size-11 min-h-11 rounded-full px-0 [&_svg]:size-5 [&_svg]:shrink-0"
       onClick={toggleTheme}
       type="button"
-      variant="outline"
+      variant="ghost"
       title="Toggle light and dark mode"
     >
-      <Moon aria-hidden="true" className="dark:hidden" size={18} />
-      <Sun aria-hidden="true" className="hidden dark:block" size={18} />
+      <Moon
+        aria-hidden="true"
+        className="theme-icon-light"
+        size={20}
+        strokeWidth={1.8}
+      />
+      <Sun
+        aria-hidden="true"
+        className="theme-icon-dark"
+        size={20}
+        strokeWidth={1.8}
+      />
     </Button>
   );
 }

@@ -2,13 +2,12 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export default function LogoutButton({
-  compact = false,
+  className = "",
 }: {
-  compact?: boolean;
+  className?: string;
 }) {
   const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -29,18 +28,11 @@ export default function LogoutButton({
       disabled={isSubmitting}
       onClick={handleLogout}
       type="button"
-      aria-label={compact ? "Sign out" : undefined}
-      title={compact ? "Sign out" : undefined}
+      aria-label="Sign out"
       variant="outline"
-      className={compact ? "size-10 min-h-10 px-0" : ""}
+      className={className}
     >
-      {compact ? (
-        <LogOut aria-hidden="true" className="size-4" />
-      ) : isSubmitting ? (
-        "Signing out…"
-      ) : (
-        "Sign out"
-      )}
+      {isSubmitting ? "Signing out…" : "Sign out"}
     </Button>
   );
 }
