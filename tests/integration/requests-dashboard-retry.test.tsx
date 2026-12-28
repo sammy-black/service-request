@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { RequestsDashboard } from "@/features/requests/requests-dashboard";
+import { RequestsDashboard } from "@/features/requests/components/requests-dashboard";
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ replace: vi.fn() }),
@@ -66,7 +66,7 @@ describe("requests dashboard recovery", () => {
 
     render(
       <QueryClientProvider client={queryClient}>
-        <RequestsDashboard />
+        <RequestsDashboard role="admin" />
       </QueryClientProvider>,
     );
 

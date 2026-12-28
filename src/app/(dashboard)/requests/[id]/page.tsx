@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { RequestDetails } from "@/features/requests/request-details";
+import { RequestDetails } from "@/features/requests/components/request-details";
 import { getSessionCookieName, getSessionUser } from "@/server/session";
 
 type RequestPageProps = {

@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { RequestQuickView } from "@/features/requests/request-quick-view";
+import { RequestQuickView } from "@/features/requests/components/request-quick-view";
 import type { RequestRecord } from "@/features/requests/types";
 
 const request: RequestRecord = {

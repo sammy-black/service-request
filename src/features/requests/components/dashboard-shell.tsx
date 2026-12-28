@@ -4,8 +4,8 @@ import { LayoutDashboard, PanelLeft } from "lucide-react";
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
-import { AccountMenu } from "@/features/auth/account-menu";
-import { ThemeToggle } from "@/features/requests/theme-toggle";
+import { AccountMenu } from "@/features/auth/components/account-menu";
+import { ThemeToggle } from "@/features/requests/components/theme-toggle";
 import type { User } from "@/features/requests/types";
 
 export function DashboardShell({

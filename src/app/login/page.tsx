@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import LoginForm from "@/features/auth/login-form";
+import LoginForm from "@/features/auth/components/login-form";
 import { getSessionCookieName, getSessionUser } from "@/server/session";
 
 type LoginPageProps = {

@@ -14,7 +14,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import type { RequestRecord } from "@/features/requests/types";
-import { StatusBadge } from "@/features/requests/status-badge";
+import { StatusBadge } from "@/features/requests/components/status-badge";
 
 function QuickViewValue({
   label,

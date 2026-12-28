@@ -2,7 +2,7 @@
 
 import { Popover } from "@base-ui/react/popover";
 import type { User } from "@/features/requests/types";
-import LogoutButton from "@/features/auth/logout-button";
+import LogoutButton from "@/features/auth/components/logout-button";
 
 export function AccountMenu({
   user,

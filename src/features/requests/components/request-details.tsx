@@ -12,8 +12,8 @@ import type {
   RequestRecord,
   UserRole,
 } from "@/features/requests/types";
-import { CancelRequestButton } from "@/features/requests/cancel-request-button";
-import { StatusBadge } from "@/features/requests/status-badge";
+import { CancelRequestButton } from "@/features/requests/components/cancel-request-button";
+import { StatusBadge } from "@/features/requests/components/status-badge";
 
 const DetailValue = ({
   label,
@@ -92,7 +92,7 @@ export function RequestDetails({ id, role }: { id: string; role: UserRole }) {
             Service request for {request.customerName}
           </p>
         </div>
-        {role === "admin" ? <CancelRequestButton request={request} /> : null}
+        <CancelRequestButton request={request} role={role} />
       </div>
 
       <section

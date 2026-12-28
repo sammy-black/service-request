@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { DashboardShell } from "@/features/requests/dashboard-shell";
+import { DashboardShell } from "@/features/requests/components/dashboard-shell";
 import { getSessionCookieName, getSessionUser } from "@/server/session";
 
 export default async function DashboardLayout({
