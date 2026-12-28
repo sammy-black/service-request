@@ -26,15 +26,16 @@ npm run build
 
 ## Architecture
 
-The application uses the Next.js App Router with strict TypeScript, Tailwind CSS 4, Vitest, React Testing Library, and Playwright. The current app is a minimal scaffold. Dashboard pages, route handlers, seeded data, authentication, and event synchronization will be added in later phases.
+The application uses the Next.js App Router with strict TypeScript, Tailwind CSS 4, Zod, Vitest, React Testing Library, and Playwright. Seeded request and provider data are deterministic: 36 requests across all four statuses and 6 providers. They live in a `globalThis` in-memory store shared by route handlers. The store resets when the process restarts and requires a single server process. Current read APIs provide request search, status filtering, sorting, pagination, status counts, request details, and provider inventory. The production build uses Next.js webpack because Turbopack cannot start its helper process in the constrained build environment.
 
 The dashboard shell will follow the Cointrivio admin reference: a collapsible sidebar, sticky top bar, centered content, and a user-controlled light/dark theme. Request and provider data will remain server data managed through TanStack Query; shared client state will be limited to live connection status.
 
 ## Assumptions and known gaps
 
 - The implementation follows the seven phases in the project instructions, completing and checking one phase at a time.
-- The initial scaffold does not include dashboard features or end-to-end tests yet.
-- The in-memory API store and its single-process limitation will be documented when that store is implemented.
+- Dashboard pages, sign-in/session protection, cancellation, the event simulator, map, and end-to-end tests are still pending in later phases.
+- Read API routes are not session-protected yet; authentication and role checks are scheduled for Phase 3.
+- Current Vitest coverage checks query validation, request list filtering and pagination, status counts, details responses, and provider inventory.
 - Test accounts, session security, CSRF handling, synchronization details, and production limitations will be documented with their implementation phases.
 
 ## AI tools
