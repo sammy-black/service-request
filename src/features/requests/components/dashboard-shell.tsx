@@ -2,6 +2,7 @@
 
 import { LayoutDashboard, MapPinned, PanelLeft } from "lucide-react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { AccountMenu } from "@/features/auth/components/account-menu";
@@ -15,7 +16,10 @@ export function DashboardShell({
   user: User;
   children: ReactNode;
 }) {
+  const pathname = usePathname();
   const [isCollapsed, setIsCollapsed] = useState(false);
+  const overviewActive = pathname === "/";
+  const liveActive = pathname === "/live";
 
   return (
     <div
@@ -39,8 +43,8 @@ export function DashboardShell({
           className={`${isCollapsed ? "lg:px-1" : "lg:px-3"} lg:pt-5`}
         >
           <Link
-            aria-current="page"
-            className={`flex min-h-10 items-center gap-3 rounded-md bg-(--accent)/10 px-3 text-sm font-medium text-(--accent) outline-none focus-visible:ring-2 focus-visible:ring-(--accent) ${isCollapsed ? "lg:justify-center lg:px-0" : "lg:justify-start"}`}
+            aria-current={overviewActive ? "page" : undefined}
+            className={`flex min-h-10 items-center gap-3 rounded-md px-3 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-(--accent) ${overviewActive ? "bg-(--accent)/10 text-(--accent)" : "text-(--foreground) hover:bg-(--background)"} ${isCollapsed ? "lg:justify-center lg:px-0" : "lg:justify-start"}`}
             href="/"
             title={isCollapsed ? "Overview" : undefined}
           >
@@ -48,7 +52,8 @@ export function DashboardShell({
             <span className={isCollapsed ? "lg:sr-only" : ""}>Overview</span>
           </Link>
           <Link
-            className="mt-1 flex min-h-10 items-center gap-3 rounded-md px-3 text-sm font-medium text-(--foreground) outline-none hover:bg-(--background) focus-visible:ring-2 focus-visible:ring-(--accent)"
+            aria-current={liveActive ? "page" : undefined}
+            className={`mt-1 flex min-h-10 items-center gap-3 rounded-md px-3 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-(--accent) ${liveActive ? "bg-(--accent)/10 text-(--accent)" : "text-(--foreground) hover:bg-(--background)"} ${isCollapsed ? "lg:justify-center lg:px-0" : "lg:justify-start"}`}
             href="/live"
             title={isCollapsed ? "Live Map" : undefined}
           >
