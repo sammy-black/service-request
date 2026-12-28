@@ -6,7 +6,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import type { Provider } from "@/features/requests/types";
-import { useLiveEvents } from "@/features/realtime/use-live-events";
+import { useRealtime } from "@/features/realtime/components/realtime-provider";
 import { apiRequest } from "@/lib/api-client";
 import { queryKeys } from "@/lib/query-keys";
 
@@ -38,7 +38,7 @@ const providerAge = (timestamp: string, now: number) => {
 };
 
 export function LiveDashboard() {
-  const connectionState = useLiveEvents();
+  const { connectionState } = useRealtime();
   const [now, setNow] = useState(() => Date.now());
   const providersQuery = useQuery({
     queryKey: queryKeys.providers,

@@ -9,6 +9,10 @@ import type {
   RequestRecord,
 } from "@/features/requests/types";
 import { applyEventToEntity } from "@/features/realtime/apply-event";
+import {
+  createRealtimeNotification,
+  type RealtimeNotification,
+} from "@/features/realtime/notifications";
 import { queryKeys } from "@/lib/query-keys";
 import { apiRequest } from "@/lib/api-client";
 
@@ -18,7 +22,11 @@ export const useLiveEvents = () => {
   const queryClient = useQueryClient();
   const [connectionState, setConnectionState] =
     useState<ConnectionState>("reconnecting");
+  const [notifications, setNotifications] = useState<RealtimeNotification[]>(
+    [],
+  );
   const seenEventIds = useRef(new Set<string>());
+  const latestEventVersions = useRef(new Map<string, number>());
   const pendingEvents = useRef<RequestEvent[]>([]);
 
   useEffect(() => {
@@ -38,6 +46,22 @@ export const useLiveEvents = () => {
             queryClient.getQueryData<RequestRecord>(
               queryKeys.requestDetail(event.entityId),
             ));
+      const entityKey = `${event.entityType}:${event.entityId}`;
+      const newestKnownVersion = Math.max(
+        current?.version ?? 0,
+        latestEventVersions.current.get(entityKey) ?? 0,
+      );
+      const isUnseenNewerEvent =
+        !seenEventIds.current.has(event.eventId) &&
+        event.version > newestKnownVersion;
+      if (isUnseenNewerEvent) {
+        latestEventVersions.current.set(entityKey, event.version);
+        const notification = createRealtimeNotification(event);
+        if (notification)
+          setNotifications((currentNotifications) =>
+            [notification, ...currentNotifications].slice(0, 20),
+          );
+      }
       const result =
         event.entityType === "provider"
           ? applyEventToEntity<Provider>(
@@ -133,5 +157,20 @@ export const useLiveEvents = () => {
     return () => source.close();
   }, [queryClient]);
 
-  return connectionState;
+  return {
+    connectionState,
+    notifications,
+    markAllRead: () =>
+      setNotifications((current) =>
+        current.map((notification) => ({ ...notification, isRead: true })),
+      ),
+    markRead: (eventId: string) =>
+      setNotifications((current) =>
+        current.map((notification) =>
+          notification.eventId === eventId
+            ? { ...notification, isRead: true }
+            : notification,
+        ),
+      ),
+  };
 };
