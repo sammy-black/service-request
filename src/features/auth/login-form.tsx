@@ -8,6 +8,7 @@ import type { z } from "zod";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { RHFFormInput } from "@/components/hook-form/rhf-form-input";
+import { Spinner } from "@/components/ui/spinner";
 import { loginSchema } from "@/lib/schemas";
 
 type LoginFormProps = {
@@ -99,7 +100,14 @@ export default function LoginForm({ notice }: LoginFormProps) {
             disabled={form.formState.isSubmitting}
             type="submit"
           >
-            {form.formState.isSubmitting ? "Signing in…" : "Sign in"}
+            {form.formState.isSubmitting ? (
+              <>
+                <Spinner />
+                Signing in…
+              </>
+            ) : (
+              "Sign in"
+            )}
           </Button>
         </form>
         <div className="mt-5 border-t border-(--border) pt-4">
