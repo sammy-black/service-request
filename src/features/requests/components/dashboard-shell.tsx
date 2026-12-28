@@ -1,6 +1,11 @@
 "use client";
 
-import { LayoutDashboard, MapPinned, PanelLeft } from "lucide-react";
+import {
+  ClipboardList,
+  LayoutDashboard,
+  MapPinned,
+  PanelLeft,
+} from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
@@ -21,6 +26,8 @@ export function DashboardShell({
   const pathname = usePathname();
   const [isCollapsed, setIsCollapsed] = useState(false);
   const overviewActive = pathname === "/";
+  const requestsActive =
+    pathname === "/requests" || pathname.startsWith("/requests/");
   const liveActive = pathname === "/live";
 
   return (
@@ -53,6 +60,15 @@ export function DashboardShell({
             >
               <LayoutDashboard aria-hidden="true" size={18} />
               <span className={isCollapsed ? "lg:sr-only" : ""}>Overview</span>
+            </Link>
+            <Link
+              aria-current={requestsActive ? "page" : undefined}
+              className={`mt-1 flex min-h-10 items-center gap-3 rounded-md px-3 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-(--accent) ${requestsActive ? "bg-(--accent)/10 text-(--accent)" : "text-(--foreground) hover:bg-(--background)"} ${isCollapsed ? "lg:justify-center lg:px-0" : "lg:justify-start"}`}
+              href="/requests"
+              title={isCollapsed ? "Requests" : undefined}
+            >
+              <ClipboardList aria-hidden="true" size={18} />
+              <span className={isCollapsed ? "lg:sr-only" : ""}>Requests</span>
             </Link>
             <Link
               aria-current={liveActive ? "page" : undefined}

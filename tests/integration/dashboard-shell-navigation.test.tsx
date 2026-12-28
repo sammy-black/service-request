@@ -64,4 +64,22 @@ describe("DashboardShell navigation", () => {
       "page",
     );
   });
+
+  it("marks Requests active on the list and detail routes", () => {
+    usePathnameMock.mockReturnValue("/requests/REQ-1001");
+    render(
+      <DashboardShell user={user}>
+        <p>Request details</p>
+      </DashboardShell>,
+    );
+
+    expect(screen.getByRole("link", { name: "Requests" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    expect(screen.getByRole("link", { name: "Overview" })).not.toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+  });
 });

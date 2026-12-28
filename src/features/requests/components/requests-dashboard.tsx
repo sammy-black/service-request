@@ -13,7 +13,7 @@ import {
 } from "@/features/requests/types";
 import type { RequestListQuery } from "@/lib/schemas";
 import type { UserRole } from "@/features/requests/types";
-import { useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
 const statusLabels: Record<RequestStatus, string> = {
   pending: "Pending",
@@ -22,7 +22,16 @@ const statusLabels: Record<RequestStatus, string> = {
   cancelled: "Cancelled",
 };
 
-export function RequestsDashboard({ role }: { role: UserRole }) {
+export function RequestsDashboard({
+  role,
+  showSummary = true,
+  title = "Overview",
+}: {
+  role: UserRole;
+  showSummary?: boolean;
+  title?: string;
+}) {
+  const pathname = usePathname();
   const router = useRouter();
   const searchParams = useSearchParams();
   const serializedParams = searchParams.toString();
@@ -88,7 +97,7 @@ export function RequestsDashboard({ role }: { role: UserRole }) {
       if (value) nextParams.set(key, value);
       else nextParams.delete(key);
     }
-    router.replace(nextParams.size ? `/?${nextParams}` : "/", {
+    router.replace(nextParams.size ? `${pathname}?${nextParams}` : pathname, {
       scroll: false,
     });
   };
@@ -104,7 +113,7 @@ export function RequestsDashboard({ role }: { role: UserRole }) {
   return (
     <div>
       <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
-        <h1 className="text-2xl font-semibold sm:text-3xl">Overview</h1>
+        <h1 className="text-2xl font-semibold sm:text-3xl">{title}</h1>
         <p className="text-sm text-(--muted)">
           {requestsQuery.data
             ? `${requestsQuery.data.page.totalItems} requests`
@@ -112,30 +121,34 @@ export function RequestsDashboard({ role }: { role: UserRole }) {
         </p>
       </div>
 
-      <section
-        aria-label="Request totals"
-        className="grid grid-cols-2 gap-3 xl:grid-cols-4"
-      >
-        {summaryStatuses.map((item) => (
-          <button
-            aria-pressed={status === item}
-            className={`rounded-xl border bg-(--surface) p-4 text-left transition-colors outline-none hover:border-(--accent) focus-visible:ring-2 focus-visible:ring-(--accent) ${status === item ? "border-(--accent)" : "border-(--border)"}`}
-            key={item}
-            onClick={() =>
-              updateParams({
-                status: status === item ? undefined : item,
-                page: undefined,
-              })
-            }
-            type="button"
-          >
-            <span className="text-sm text-(--muted)">{statusLabels[item]}</span>
-            <span className="mt-2 block text-2xl font-semibold tabular-nums">
-              {requestsQuery.isPending ? "—" : (statusCounts?.[item] ?? 0)}
-            </span>
-          </button>
-        ))}
-      </section>
+      {showSummary ? (
+        <section
+          aria-label="Request totals"
+          className="grid grid-cols-2 gap-3 xl:grid-cols-4"
+        >
+          {summaryStatuses.map((item) => (
+            <button
+              aria-pressed={status === item}
+              className={`rounded-xl border bg-(--surface) p-4 text-left transition-colors outline-none hover:border-(--accent) focus-visible:ring-2 focus-visible:ring-(--accent) ${status === item ? "border-(--accent)" : "border-(--border)"}`}
+              key={item}
+              onClick={() =>
+                updateParams({
+                  status: status === item ? undefined : item,
+                  page: undefined,
+                })
+              }
+              type="button"
+            >
+              <span className="text-sm text-(--muted)">
+                {statusLabels[item]}
+              </span>
+              <span className="mt-2 block text-2xl font-semibold tabular-nums">
+                {requestsQuery.isPending ? "—" : (statusCounts?.[item] ?? 0)}
+              </span>
+            </button>
+          ))}
+        </section>
+      ) : null}
 
       <RequestTable
         items={requestsQuery.data?.items ?? []}

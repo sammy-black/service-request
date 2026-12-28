@@ -78,7 +78,7 @@ export function RequestDetails({ id, role }: { id: string; role: UserRole }) {
     <div>
       <Link
         className="text-sm font-medium text-(--accent) underline-offset-4 hover:underline"
-        href="/"
+        href="/requests"
       >
         ← Back to requests
       </Link>
