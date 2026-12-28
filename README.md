@@ -50,12 +50,13 @@ For production, credentials should be stored as salted password hashes and sessi
 
 ## Assumptions and known gaps
 
-- Phases 1 through 6 are implemented. Phase 5 adds the simulator, authenticated event stream, guarded event application, and live provider map. Phase 6 includes semantic navigation state, visible keyboard focus, responsive layouts, and loading, empty, error, and retry states.
+- Phases 1 through 7 are implemented. Phase 5 adds the simulator, authenticated event stream, guarded event application, and live provider map. Phase 6 includes semantic navigation state, visible keyboard focus, responsive layouts, and loading, empty, error, and retry states.
 - Playwright covers admin sign-in, pending request cancellation, the updated status, and sign-out. It also checks keyboard navigation and horizontal overflow at a 360px viewport. Integration tests cover route-based active navigation and list retry recovery.
 - Vitest covers query validation, request list filtering and pagination, status counts, details responses, provider inventory, cancellation outcomes, duplicate and older event rejection, and event route access/injection.
+- A fresh local clone passed `npm ci`, lint, formatting, typecheck, all Vitest tests, Playwright, and the production build.
 - The simulator and event bus are process-local and intended for this single-process assessment. A horizontally scaled deployment needs a shared event broker and durable provider/request store.
 - The map uses external OpenStreetMap tiles, so map rendering needs browser network access. Automated tests do not assert tile availability or visual map rendering.
-- A manual screen-reader review has not been performed. Phase 7 clean-clone verification remains.
+- A manual screen-reader review has not been performed.
 
 ## AI tools
 
