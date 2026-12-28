@@ -104,17 +104,7 @@ export function RequestsDashboard({ role }: { role: UserRole }) {
   return (
     <div>
       <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="text-sm font-medium text-(--accent)">
-            REQUEST OPERATIONS
-          </p>
-          <h1 className="mt-1 text-2xl font-semibold sm:text-3xl">
-            Service requests
-          </h1>
-          <p className="mt-2 text-sm text-(--muted)">
-            Monitor request status and review active service activity.
-          </p>
-        </div>
+        <h1 className="text-2xl font-semibold sm:text-3xl">Overview</h1>
         <p className="text-sm text-(--muted)">
           {requestsQuery.data
             ? `${requestsQuery.data.page.totalItems} requests`
