@@ -65,6 +65,8 @@ type RequestTableProps = {
   sort: RequestListQuery["sort"];
   status: RequestStatus | undefined;
   totalPages: number;
+  showControls?: boolean;
+  title?: string;
 };
 
 export function RequestTable({
@@ -82,6 +84,8 @@ export function RequestTable({
   sort,
   status,
   totalPages,
+  showControls = true,
+  title = "All requests",
 }: RequestTableProps) {
   const tableSectionRef = useRef<HTMLElement | null>(null);
   const searchDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -188,80 +192,91 @@ export function RequestTable({
     >
       <div className="flex flex-col gap-3 border-b border-(--border) p-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="font-semibold">All requests</h2>
+          <h2 className="font-semibold">{title}</h2>
           <p className="mt-1 text-xs text-(--muted)">
-            Filter and sort the request queue.
+            {showControls
+              ? "Filter and sort the request queue."
+              : "The 10 most recently created service requests."}
           </p>
         </div>
-        <div className="flex flex-col gap-2 sm:flex-row">
-          <div className="relative w-full sm:w-56 lg:w-72">
-            <Search
-              aria-hidden="true"
-              className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-(--muted)"
-            />
-            <Input
-              aria-label="Search requests"
-              className="pl-9"
-              defaultValue={search}
-              key={search}
-              onChange={(event) => {
-                const value = event.currentTarget.value.trim();
-                if (searchDebounceRef.current) {
-                  clearTimeout(searchDebounceRef.current);
-                }
-                searchDebounceRef.current = setTimeout(() => {
-                  onParamsChange({
-                    search: value || undefined,
-                    page: undefined,
-                  });
-                }, 350);
-              }}
-              placeholder="Search requests"
-              type="search"
-            />
-          </div>
-          <Select
-            onValueChange={(value) =>
-              onParamsChange({
-                status: value && value !== "all" ? value : undefined,
-                page: undefined,
-              })
-            }
-            value={status ?? "all"}
-          >
-            <SelectTrigger
-              aria-label="Filter by status"
-              className="w-full sm:w-44"
-              id="status-filter"
+        {showControls ? (
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <div className="relative w-full sm:w-56 lg:w-72">
+              <Search
+                aria-hidden="true"
+                className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-(--muted)"
+              />
+              <Input
+                aria-label="Search requests"
+                className="pl-9"
+                defaultValue={search}
+                key={search}
+                onChange={(event) => {
+                  const value = event.currentTarget.value.trim();
+                  if (searchDebounceRef.current) {
+                    clearTimeout(searchDebounceRef.current);
+                  }
+                  searchDebounceRef.current = setTimeout(() => {
+                    onParamsChange({
+                      search: value || undefined,
+                      page: undefined,
+                    });
+                  }, 350);
+                }}
+                placeholder="Search requests"
+                type="search"
+              />
+            </div>
+            <Select
+              onValueChange={(value) =>
+                onParamsChange({
+                  status: value && value !== "all" ? value : undefined,
+                  page: undefined,
+                })
+              }
+              value={status ?? "all"}
             >
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All statuses</SelectItem>
-              {Object.entries(statusLabels).map(([value, label]) => (
-                <SelectItem key={value} value={value}>
-                  {label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <Button
-            aria-label={
-              isFullscreen ? "Exit fullscreen table" : "View table fullscreen"
-            }
-            className="size-11 min-h-11 shrink-0 px-0 [&_svg]:size-5 [&_svg]:shrink-0"
-            onClick={() => void toggleFullscreen()}
-            title={isFullscreen ? "Exit fullscreen" : "View fullscreen"}
-            type="button"
-            variant="outline"
+              <SelectTrigger
+                aria-label="Filter by status"
+                className="w-full sm:w-44"
+                id="status-filter"
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All statuses</SelectItem>
+                {Object.entries(statusLabels).map(([value, label]) => (
+                  <SelectItem key={value} value={value}>
+                    {label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Button
+              aria-label={
+                isFullscreen ? "Exit fullscreen table" : "View table fullscreen"
+              }
+              className="size-11 min-h-11 shrink-0 px-0 [&_svg]:size-5 [&_svg]:shrink-0"
+              onClick={() => void toggleFullscreen()}
+              title={isFullscreen ? "Exit fullscreen" : "View fullscreen"}
+              type="button"
+              variant="outline"
+            >
+              {isFullscreen ? (
+                <Minimize2 aria-hidden="true" />
+              ) : (
+                <Maximize2 aria-hidden="true" />
+              )}
+            </Button>
+          </div>
+        ) : (
+          <Link
+            className="inline-flex min-h-10 items-center justify-center rounded-md px-3 text-sm font-medium text-(--accent) outline-none hover:bg-(--accent)/5 focus-visible:ring-2 focus-visible:ring-(--accent)"
+            href="/requests"
           >
-            {isFullscreen ? (
-              <Minimize2 aria-hidden="true" />
-            ) : (
-              <Maximize2 aria-hidden="true" />
-            )}
-          </Button>
-        </div>
+            View all requests
+          </Link>
+        )}
       </div>
 
       {isError ? (
@@ -286,7 +301,9 @@ export function RequestTable({
         <div className="p-8 text-center">
           <h3 className="font-medium">No requests found</h3>
           <p className="mt-1 text-sm text-(--muted)">
-            Try a different search or status filter.
+            {showControls
+              ? "Try a different search or status filter."
+              : "New requests will appear here."}
           </p>
         </div>
       ) : (
@@ -301,9 +318,8 @@ export function RequestTable({
                       key={header.id}
                       scope="col"
                     >
-                      {header.isPlaceholder ? null : sortableColumns.includes(
-                          header.column.id,
-                        ) ? (
+                      {header.isPlaceholder ? null : showControls &&
+                        sortableColumns.includes(header.column.id) ? (
                         <button
                           aria-label={`Sort by ${String(header.column.columnDef.header)}`}
                           className="rounded-sm outline-none hover:text-(--foreground) focus-visible:ring-2 focus-visible:ring-(--accent)"
@@ -349,53 +365,55 @@ export function RequestTable({
           </table>
         </div>
       )}
-      <div className="flex flex-col gap-3 border-t border-(--border) px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-2 text-xs text-(--muted)">
-          <span id="page-size-label">Rows per page</span>
-          <Select
-            onValueChange={(value) =>
-              onParamsChange({ pageSize: value ?? "10", page: undefined })
-            }
-            value={String(pageSize)}
-          >
-            <SelectTrigger
-              aria-labelledby="page-size-label"
-              className="min-h-9 w-20 px-2 text-(--foreground)"
-              id="page-size"
+      {showControls ? (
+        <div className="flex flex-col gap-3 border-t border-(--border) px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-2 text-xs text-(--muted)">
+            <span id="page-size-label">Rows per page</span>
+            <Select
+              onValueChange={(value) =>
+                onParamsChange({ pageSize: value ?? "10", page: undefined })
+              }
+              value={String(pageSize)}
             >
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {[10, 20, 35].map((size) => (
-                <SelectItem key={size} value={String(size)}>
-                  {size}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+              <SelectTrigger
+                aria-labelledby="page-size-label"
+                className="min-h-9 w-20 px-2 text-(--foreground)"
+                id="page-size"
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {[10, 20, 35].map((size) => (
+                  <SelectItem key={size} value={String(size)}>
+                    {size}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="flex items-center justify-between gap-3 sm:justify-end">
+            <p aria-live="polite" className="text-xs text-(--muted)">
+              Page {page} of {Math.max(totalPages, 1)}
+            </p>
+            <Button
+              disabled={page <= 1}
+              onClick={() => onParamsChange({ page: String(page - 1) })}
+              type="button"
+              variant="outline"
+            >
+              Previous
+            </Button>
+            <Button
+              disabled={page >= totalPages}
+              onClick={() => onParamsChange({ page: String(page + 1) })}
+              type="button"
+              variant="outline"
+            >
+              Next
+            </Button>
+          </div>
         </div>
-        <div className="flex items-center justify-between gap-3 sm:justify-end">
-          <p aria-live="polite" className="text-xs text-(--muted)">
-            Page {page} of {Math.max(totalPages, 1)}
-          </p>
-          <Button
-            disabled={page <= 1}
-            onClick={() => onParamsChange({ page: String(page - 1) })}
-            type="button"
-            variant="outline"
-          >
-            Previous
-          </Button>
-          <Button
-            disabled={page >= totalPages}
-            onClick={() => onParamsChange({ page: String(page + 1) })}
-            type="button"
-            variant="outline"
-          >
-            Next
-          </Button>
-        </div>
-      </div>
+      ) : null}
     </section>
   );
 }

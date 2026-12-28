@@ -2,6 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
+import Link from "next/link";
 import { apiRequest } from "@/lib/api-client";
 import { queryKeys } from "@/lib/query-keys";
 import { RequestTable } from "@/features/requests/components/request-table";
@@ -32,6 +33,7 @@ export function RequestsDashboard({
   title?: string;
 }) {
   const pathname = usePathname();
+  const isOverview = pathname === "/";
   const router = useRouter();
   const searchParams = useSearchParams();
   const serializedParams = searchParams.toString();
@@ -39,25 +41,28 @@ export function RequestsDashboard({
     () => new URLSearchParams(serializedParams),
     [serializedParams],
   );
-  const search = params.get("search") ?? "";
-  const rawStatus = params.get("status");
+  const search = isOverview ? "" : (params.get("search") ?? "");
+  const rawStatus = isOverview ? null : params.get("status");
   const status = REQUEST_STATUSES.find((item) => item === rawStatus);
-  const rawSort = params.get("sort");
-  const sort = [
-    "id",
-    "customerName",
-    "status",
-    "createdAt",
-    "updatedAt",
-  ].includes(rawSort ?? "")
-    ? (rawSort as RequestListQuery["sort"])
-    : "createdAt";
-  const order = params.get("order") === "asc" ? "asc" : "desc";
-  const page = Math.max(1, Number(params.get("page") ?? "1") || 1);
-  const pageSize = Math.min(
-    100,
-    Math.max(1, Number(params.get("pageSize") ?? "10") || 10),
-  );
+  const rawSort = isOverview ? "createdAt" : params.get("sort");
+  const sort = isOverview
+    ? "createdAt"
+    : ["id", "customerName", "status", "createdAt", "updatedAt"].includes(
+          rawSort ?? "",
+        )
+      ? (rawSort as RequestListQuery["sort"])
+      : "createdAt";
+  const order = isOverview
+    ? "desc"
+    : params.get("order") === "asc"
+      ? "asc"
+      : "desc";
+  const page = isOverview
+    ? 1
+    : Math.max(1, Number(params.get("page") ?? "1") || 1);
+  const pageSize = isOverview
+    ? 10
+    : Math.min(100, Math.max(1, Number(params.get("pageSize") ?? "10") || 10));
   const listQuery: RequestListQuery = {
     search,
     status,
@@ -127,17 +132,11 @@ export function RequestsDashboard({
           className="grid grid-cols-2 gap-3 xl:grid-cols-4"
         >
           {summaryStatuses.map((item) => (
-            <button
-              aria-pressed={status === item}
+            <Link
+              aria-label={`View ${statusLabels[item].toLowerCase()} requests`}
               className={`rounded-xl border bg-(--surface) p-4 text-left transition-colors outline-none hover:border-(--accent) focus-visible:ring-2 focus-visible:ring-(--accent) ${status === item ? "border-(--accent)" : "border-(--border)"}`}
+              href={`/requests?status=${item}`}
               key={item}
-              onClick={() =>
-                updateParams({
-                  status: status === item ? undefined : item,
-                  page: undefined,
-                })
-              }
-              type="button"
             >
               <span className="text-sm text-(--muted)">
                 {statusLabels[item]}
@@ -145,7 +144,7 @@ export function RequestsDashboard({
               <span className="mt-2 block text-2xl font-semibold tabular-nums">
                 {requestsQuery.isPending ? "—" : (statusCounts?.[item] ?? 0)}
               </span>
-            </button>
+            </Link>
           ))}
         </section>
       ) : null}
@@ -165,6 +164,8 @@ export function RequestsDashboard({
         sort={sort}
         status={status}
         totalPages={requestsQuery.data?.page.totalPages ?? 0}
+        showControls={!isOverview}
+        title={isOverview ? "Latest requests" : "All requests"}
       />
     </div>
   );
