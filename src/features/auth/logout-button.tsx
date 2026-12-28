@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { Button } from "@/components/ui/button";
 
 export default function LogoutButton() {
   const router = useRouter();
@@ -19,13 +20,13 @@ export default function LogoutButton() {
   };
 
   return (
-    <button
-      className="min-h-10 rounded-md border border-[var(--border)] px-4 text-sm font-medium outline-none hover:bg-black/5 focus-visible:ring-2 focus-visible:ring-[var(--accent)] dark:hover:bg-white/5"
+    <Button
       disabled={isSubmitting}
       onClick={handleLogout}
       type="button"
+      variant="outline"
     >
       {isSubmitting ? "Signing out…" : "Sign out"}
-    </button>
+    </Button>
   );
 }
