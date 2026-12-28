@@ -9,6 +9,8 @@ type LoginFormProps = {
 
 export default function LoginForm({ notice }: LoginFormProps) {
   const router = useRouter();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [error, setError] = useState<string>();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -17,16 +19,11 @@ export default function LoginForm({ notice }: LoginFormProps) {
     setError(undefined);
     setIsSubmitting(true);
 
-    const formData = new FormData(event.currentTarget);
-
     try {
       const response = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({
-          email: formData.get("email"),
-          password: formData.get("password"),
-        }),
+        body: JSON.stringify({ email, password }),
       });
 
       const body: unknown = await response.json();
@@ -91,7 +88,9 @@ export default function LoginForm({ notice }: LoginFormProps) {
               className="min-h-11 w-full rounded-md border border-[var(--border)] bg-transparent px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
               id="email"
               name="email"
+              onChange={(event) => setEmail(event.target.value)}
               required
+              value={email}
               type="email"
             />
           </div>
@@ -104,7 +103,9 @@ export default function LoginForm({ notice }: LoginFormProps) {
               className="min-h-11 w-full rounded-md border border-[var(--border)] bg-transparent px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
               id="password"
               name="password"
+              onChange={(event) => setPassword(event.target.value)}
               required
+              value={password}
               type="password"
             />
           </div>
@@ -116,6 +117,35 @@ export default function LoginForm({ notice }: LoginFormProps) {
             {isSubmitting ? "Signing in…" : "Sign in"}
           </button>
         </form>
+        <div className="mt-5 border-t border-[var(--border)] pt-4">
+          <p className="text-xs font-medium text-[var(--muted)]">
+            Fill a demo account
+          </p>
+          <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <button
+              className="min-h-10 rounded-md border border-[var(--border)] px-3 text-sm font-medium outline-none hover:bg-black/5 focus-visible:ring-2 focus-visible:ring-[var(--accent)] dark:hover:bg-white/5"
+              onClick={() => {
+                setEmail("kayode.ops@dispatchdesk.test");
+                setPassword("Dispatch#Admin26");
+                setError(undefined);
+              }}
+              type="button"
+            >
+              Use admin account
+            </button>
+            <button
+              className="min-h-10 rounded-md border border-[var(--border)] px-3 text-sm font-medium outline-none hover:bg-black/5 focus-visible:ring-2 focus-visible:ring-[var(--accent)] dark:hover:bg-white/5"
+              onClick={() => {
+                setEmail("samuel.view@dispatchdesk.test");
+                setPassword("Dispatch#View26");
+                setError(undefined);
+              }}
+              type="button"
+            >
+              Use viewer account
+            </button>
+          </div>
+        </div>
       </section>
     </main>
   );
