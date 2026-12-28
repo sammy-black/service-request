@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requestListQuerySchema } from "@/lib/schemas";
+import { errorResponse } from "@/server/errors";
 import { listRequests } from "@/server/requests";
 
 export const GET = (request: NextRequest) => {
@@ -8,12 +9,7 @@ export const GET = (request: NextRequest) => {
   );
 
   if (!parsedQuery.success) {
-    return NextResponse.json(
-      {
-        error: { code: "INVALID_QUERY", message: "Request query is invalid." },
-      },
-      { status: 400 },
-    );
+    return errorResponse("INVALID_INPUT", "Request query is invalid.");
   }
 
   return NextResponse.json(listRequests(parsedQuery.data));

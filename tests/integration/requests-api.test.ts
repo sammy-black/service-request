@@ -39,7 +39,7 @@ describe("request and provider routes", () => {
     const body = await response.json();
 
     expect(response.status).toBe(400);
-    expect(body.error.code).toBe("INVALID_QUERY");
+    expect(body.error.code).toBe("INVALID_INPUT");
   });
 
   it("returns request details and a not found response", async () => {
@@ -53,6 +53,16 @@ describe("request and provider routes", () => {
     expect(found.status).toBe(200);
     expect((await found.json()).id).toBe("REQ-1001");
     expect(missing.status).toBe(404);
+    expect((await missing.json()).error.code).toBe("NOT_FOUND");
+  });
+
+  it("uses the shared invalid input response for malformed request IDs", async () => {
+    const response = await getRequestDetails(new Request("http://localhost"), {
+      params: Promise.resolve({ id: "invalid" }),
+    });
+
+    expect(response.status).toBe(400);
+    expect((await response.json()).error.code).toBe("INVALID_INPUT");
   });
 
   it("returns six seeded providers", async () => {
