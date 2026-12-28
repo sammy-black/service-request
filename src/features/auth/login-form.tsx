@@ -70,12 +70,12 @@ export default function LoginForm({ notice }: LoginFormProps) {
 
   return (
     <main className="flex min-h-screen items-center justify-center px-4 py-10">
-      <section className="w-full max-w-md rounded-xl border border-[var(--border)] bg-[var(--surface)] p-7 shadow-sm sm:p-9">
-        <p className="text-sm font-semibold tracking-wide text-[var(--accent)]">
+      <section className="w-full max-w-md rounded-xl border border-(--border) bg-(--surface) p-7 shadow-sm sm:p-9">
+        <p className="text-sm font-semibold tracking-wide text-(--accent)">
           SERVICE REQUEST OPERATIONS
         </p>
         <h1 className="mt-3 text-2xl font-semibold">Sign in</h1>
-        <p className="mt-2 text-sm text-[var(--muted)]">
+        <p className="mt-2 text-sm text-(--muted)">
           Use your operations account to access the dashboard.
         </p>
         {notice ? (
@@ -111,8 +111,8 @@ export default function LoginForm({ notice }: LoginFormProps) {
             {form.formState.isSubmitting ? "Signing in…" : "Sign in"}
           </Button>
         </form>
-        <div className="mt-5 border-t border-[var(--border)] pt-4">
-          <p className="text-xs font-medium text-[var(--muted)]">
+        <div className="mt-5 border-t border-(--border) pt-4">
+          <p className="text-xs font-medium text-(--muted)">
             Fill a demo account
           </p>
           <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">

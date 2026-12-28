@@ -14,7 +14,7 @@ export function Alert({
   const variantClass =
     variant === "destructive"
       ? "border-red-500/40 bg-red-500/10 text-red-800 dark:text-red-300"
-      : "border-[var(--border)] bg-black/5 dark:bg-white/5";
+      : "border-(--border) bg-black/5 dark:bg-white/5";
 
   return (
     <div
