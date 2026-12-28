@@ -1,13 +1,23 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { requestIdSchema } from "@/lib/schemas";
 import { errorResponse } from "@/server/errors";
+import { getSessionCookieName, getSessionUser } from "@/server/session";
 import { getRequestById } from "@/server/store";
 
 type RequestRouteContext = {
   params: Promise<{ id: string }>;
 };
 
-export const GET = async (_request: Request, context: RequestRouteContext) => {
+export const GET = async (
+  request: NextRequest,
+  context: RequestRouteContext,
+) => {
+  const user = getSessionUser(
+    request.cookies.get(getSessionCookieName())?.value,
+  );
+
+  if (!user) return errorResponse("UNAUTHORIZED");
+
   const { id } = await context.params;
   const parsedId = requestIdSchema.safeParse(id);
 
@@ -15,11 +25,11 @@ export const GET = async (_request: Request, context: RequestRouteContext) => {
     return errorResponse("INVALID_INPUT", "Request ID is invalid.");
   }
 
-  const request = getRequestById(parsedId.data);
+  const serviceRequest = getRequestById(parsedId.data);
 
-  if (!request) {
+  if (!serviceRequest) {
     return errorResponse("NOT_FOUND");
   }
 
-  return NextResponse.json(request);
+  return NextResponse.json(serviceRequest);
 };

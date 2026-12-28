@@ -23,3 +23,17 @@ export const getRequestById = (id: string): RequestRecord | undefined =>
   getStore().requests.find((request) => request.id === id);
 
 export const getAllProviders = (): Provider[] => getStore().providers;
+
+export const cancelRequest = (
+  id: string,
+  updatedAt: string,
+): RequestRecord | undefined => {
+  const request = getRequestById(id);
+
+  if (!request || request.status !== "pending") return undefined;
+
+  request.status = "cancelled";
+  request.updatedAt = updatedAt;
+  request.version += 1;
+  return request;
+};

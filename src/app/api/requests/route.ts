@@ -1,9 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requestListQuerySchema } from "@/lib/schemas";
 import { errorResponse } from "@/server/errors";
+import { getSessionCookieName, getSessionUser } from "@/server/session";
 import { listRequests } from "@/server/requests";
 
 export const GET = (request: NextRequest) => {
+  const user = getSessionUser(
+    request.cookies.get(getSessionCookieName())?.value,
+  );
+
+  if (!user) return errorResponse("UNAUTHORIZED");
+
   const parsedQuery = requestListQuerySchema.safeParse(
     Object.fromEntries(request.nextUrl.searchParams.entries()),
   );
