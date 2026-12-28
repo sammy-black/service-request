@@ -18,14 +18,15 @@ export function ThemeToggle() {
 
   return (
     <Button
-      aria-label="Toggle color theme"
+      aria-label="Toggle light and dark mode"
+      className="size-10 min-h-10 px-0"
       onClick={toggleTheme}
       type="button"
       variant="outline"
+      title="Toggle light and dark mode"
     >
-      <Moon aria-hidden="true" className="dark:hidden" size={16} />
-      <Sun aria-hidden="true" className="hidden dark:block" size={16} />
-      <span className="ml-2">Theme</span>
+      <Moon aria-hidden="true" className="dark:hidden" size={18} />
+      <Sun aria-hidden="true" className="hidden dark:block" size={18} />
     </Button>
   );
 }

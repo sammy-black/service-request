@@ -6,14 +6,22 @@ import {
   useTable,
 } from "@tanstack/react-table";
 import { useQuery } from "@tanstack/react-query";
+import { format } from "date-fns";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { apiRequest } from "@/lib/api-client";
 import { queryKeys } from "@/lib/query-keys";
+import { RequestQuickView } from "@/features/requests/request-quick-view";
 import {
   REQUEST_STATUSES,
   type Provider,
@@ -38,14 +46,10 @@ const statusLabels: Record<RequestStatus, string> = {
   cancelled: "Cancelled",
 };
 
-const dateFormatter = new Intl.DateTimeFormat(undefined, {
-  dateStyle: "medium",
-  timeStyle: "short",
-});
+const formatDate = (value: string) =>
+  format(new Date(value), "MMM d, yyyy 'at' h:mm a");
 
-const formatDate = (value: string) => dateFormatter.format(new Date(value));
-
-export function RequestsDashboard({ role }: { role: "admin" | "viewer" }) {
+export function RequestsDashboard() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const serializedParams = searchParams.toString();
@@ -72,26 +76,6 @@ export function RequestsDashboard({ role }: { role: "admin" | "viewer" }) {
     100,
     Math.max(1, Number(params.get("pageSize") ?? "10") || 10),
   );
-  const [searchInput, setSearchInput] = useState({
-    base: search,
-    value: search,
-  });
-  const searchDraft = searchInput.base === search ? searchInput.value : search;
-
-  useEffect(() => {
-    const timeout = window.setTimeout(() => {
-      if (searchDraft === search) return;
-      const nextParams = new URLSearchParams(serializedParams);
-      if (searchDraft.trim()) nextParams.set("search", searchDraft.trim());
-      else nextParams.delete("search");
-      nextParams.delete("page");
-      router.replace(nextParams.size ? `/?${nextParams}` : "/", {
-        scroll: false,
-      });
-    }, 300);
-    return () => window.clearTimeout(timeout);
-  }, [router, search, searchDraft, serializedParams]);
-
   const listQuery: RequestListQuery = {
     search,
     status,
@@ -171,6 +155,20 @@ export function RequestsDashboard({ role }: { role: "admin" | "viewer" }) {
           header: "Updated",
           cell: ({ row }) => formatDate(row.original.updatedAt),
         }),
+        requestColumnHelper.display({
+          id: "actions",
+          header: "Actions",
+          cell: ({ row }) => (
+            <RequestQuickView
+              providerName={
+                row.original.providerId
+                  ? providerNames.get(row.original.providerId)
+                  : undefined
+              }
+              request={row.original}
+            />
+          ),
+        }),
       ]),
     [providerNames],
   );
@@ -215,7 +213,7 @@ export function RequestsDashboard({ role }: { role: "admin" | "viewer" }) {
         {summaryStatuses.map((item) => (
           <button
             aria-pressed={status === item}
-            className={`rounded-xl border bg-(--surface) p-4 text-left shadow-sm transition-colors outline-none hover:border-(--accent) focus-visible:ring-2 focus-visible:ring-(--accent) ${status === item ? "border-(--accent)" : "border-(--border)"}`}
+            className={`rounded-xl border bg-(--surface) p-4 text-left transition-colors outline-none hover:border-(--accent) focus-visible:ring-2 focus-visible:ring-(--accent) ${status === item ? "border-(--accent)" : "border-(--border)"}`}
             key={item}
             onClick={() =>
               updateParams({
@@ -233,7 +231,7 @@ export function RequestsDashboard({ role }: { role: "admin" | "viewer" }) {
         ))}
       </section>
 
-      <section className="mt-6 overflow-hidden rounded-xl border border-(--border) bg-(--surface) shadow-sm">
+      <section className="mt-6 overflow-hidden rounded-xl border border-(--border) bg-(--surface)">
         <div className="flex flex-col gap-3 border-b border-(--border) p-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h2 className="font-semibold">All requests</h2>
@@ -242,40 +240,31 @@ export function RequestsDashboard({ role }: { role: "admin" | "viewer" }) {
             </p>
           </div>
           <div className="flex flex-col gap-2 sm:flex-row">
-            <label className="sr-only" htmlFor="request-search">
-              Search requests
-            </label>
-            <Input
-              className="sm:w-64"
-              id="request-search"
-              onChange={(event) =>
-                setSearchInput({ base: search, value: event.target.value })
-              }
-              placeholder="Search ID or customer"
-              type="search"
-              value={searchDraft}
-            />
-            <label className="sr-only" htmlFor="status-filter">
-              Filter by status
-            </label>
-            <select
-              className="min-h-11 rounded-md border border-(--border) bg-(--surface) px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-(--accent)"
-              id="status-filter"
-              onChange={(event) =>
+            <Select
+              onValueChange={(value) =>
                 updateParams({
-                  status: event.target.value || undefined,
+                  status: value && value !== "all" ? value : undefined,
                   page: undefined,
                 })
               }
-              value={status ?? ""}
+              value={status ?? "all"}
             >
-              <option value="">All statuses</option>
-              {summaryStatuses.map((item) => (
-                <option key={item} value={item}>
-                  {statusLabels[item]}
-                </option>
-              ))}
-            </select>
+              <SelectTrigger
+                aria-label="Filter by status"
+                className="w-full sm:w-44"
+                id="status-filter"
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All statuses</SelectItem>
+                {summaryStatuses.map((item) => (
+                  <SelectItem key={item} value={item}>
+                    {statusLabels[item]}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
         </div>
 
@@ -316,8 +305,13 @@ export function RequestsDashboard({ role }: { role: "admin" | "viewer" }) {
                         key={header.id}
                         scope="col"
                       >
-                        {header.isPlaceholder ? null : header.column.id !==
-                          "providerId" ? (
+                        {header.isPlaceholder ? null : [
+                            "id",
+                            "customerName",
+                            "status",
+                            "createdAt",
+                            "updatedAt",
+                          ].includes(header.column.id) ? (
                           <button
                             aria-label={`Sort by ${String(header.column.columnDef.header)}`}
                             className="rounded-sm outline-none hover:text-(--foreground) focus-visible:ring-2 focus-visible:ring-(--accent)"
@@ -364,26 +358,30 @@ export function RequestsDashboard({ role }: { role: "admin" | "viewer" }) {
           </div>
         )}
         <div className="flex flex-col gap-3 border-t border-(--border) px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-          <label
-            className="flex items-center gap-2 text-xs text-(--muted)"
-            htmlFor="page-size"
-          >
-            Rows per page
-            <select
-              className="min-h-9 rounded-md border border-(--border) bg-(--surface) px-2 text-sm text-(--foreground) outline-none focus-visible:ring-2 focus-visible:ring-(--accent)"
-              id="page-size"
-              onChange={(event) =>
-                updateParams({ pageSize: event.target.value, page: undefined })
+          <div className="flex items-center gap-2 text-xs text-(--muted)">
+            <span id="page-size-label">Rows per page</span>
+            <Select
+              onValueChange={(value) =>
+                updateParams({ pageSize: value ?? "10", page: undefined })
               }
-              value={pageSize}
+              value={String(pageSize)}
             >
-              {[10, 20, 35].map((size) => (
-                <option key={size} value={size}>
-                  {size}
-                </option>
-              ))}
-            </select>
-          </label>
+              <SelectTrigger
+                aria-labelledby="page-size-label"
+                className="min-h-9 w-20 px-2 text-(--foreground)"
+                id="page-size"
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {[10, 20, 35].map((size) => (
+                  <SelectItem key={size} value={String(size)}>
+                    {size}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
           <div className="flex items-center justify-between gap-3 sm:justify-end">
             <p aria-live="polite" className="text-xs text-(--muted)">
               Page {requestsQuery.data?.page.current ?? page} of{" "}
@@ -408,11 +406,6 @@ export function RequestsDashboard({ role }: { role: "admin" | "viewer" }) {
           </div>
         </div>
       </section>
-      <p className="mt-3 text-xs text-(--muted)">
-        {role === "admin"
-          ? "You can cancel pending requests from the detail page."
-          : "Viewer access is read-only."}
-      </p>
     </div>
   );
 }

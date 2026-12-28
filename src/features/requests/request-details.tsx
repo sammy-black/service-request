@@ -1,6 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import { format } from "date-fns";
 import Link from "next/link";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -13,11 +14,6 @@ import type {
 } from "@/features/requests/types";
 import { CancelRequestButton } from "@/features/requests/cancel-request-button";
 import { StatusBadge } from "@/features/requests/status-badge";
-
-const dateFormatter = new Intl.DateTimeFormat(undefined, {
-  dateStyle: "full",
-  timeStyle: "short",
-});
 
 const DetailValue = ({
   label,
@@ -101,7 +97,7 @@ export function RequestDetails({ id, role }: { id: string; role: UserRole }) {
 
       <section
         aria-label="Request information"
-        className="rounded-xl border border-(--border) bg-(--surface) p-4 shadow-sm sm:p-6"
+        className="rounded-xl border border-(--border) bg-(--surface) p-4 sm:p-6"
       >
         <h2 className="text-lg font-semibold">Request information</h2>
         <dl className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
@@ -121,10 +117,16 @@ export function RequestDetails({ id, role }: { id: string; role: UserRole }) {
           </DetailValue>
           <DetailValue label="Record version">{request.version}</DetailValue>
           <DetailValue label="Created">
-            {dateFormatter.format(new Date(request.createdAt))}
+            {format(
+              new Date(request.createdAt),
+              "EEEE, MMM d, yyyy 'at' h:mm a",
+            )}
           </DetailValue>
           <DetailValue label="Last updated">
-            {dateFormatter.format(new Date(request.updatedAt))}
+            {format(
+              new Date(request.updatedAt),
+              "EEEE, MMM d, yyyy 'at' h:mm a",
+            )}
           </DetailValue>
         </dl>
       </section>

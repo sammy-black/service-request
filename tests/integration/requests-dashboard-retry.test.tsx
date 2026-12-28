@@ -66,7 +66,7 @@ describe("requests dashboard recovery", () => {
 
     render(
       <QueryClientProvider client={queryClient}>
-        <RequestsDashboard role="admin" />
+        <RequestsDashboard />
       </QueryClientProvider>,
     );
 
