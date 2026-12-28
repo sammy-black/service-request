@@ -62,7 +62,7 @@ export function DashboardShell({
           </Link>
         </nav>
         <div
-          className={`flex items-center gap-3 lg:mt-auto lg:block lg:border-t lg:border-(--border) ${isCollapsed ? "lg:p-1" : "lg:p-3"}`}
+          className={`hidden items-center gap-3 lg:mt-auto lg:block lg:border-t lg:border-(--border) ${isCollapsed ? "lg:p-1" : "lg:p-3"}`}
         >
           <AccountMenu collapsed={isCollapsed} location="sidebar" user={user} />
         </div>
