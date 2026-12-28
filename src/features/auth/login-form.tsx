@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
+import { toast } from "sonner";
 import type { z } from "zod";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -18,15 +18,12 @@ type LoginValues = z.infer<typeof loginSchema>;
 
 export default function LoginForm({ notice }: LoginFormProps) {
   const router = useRouter();
-  const [error, setError] = useState<string>();
   const form = useForm<LoginValues>({
     resolver: zodResolver(loginSchema),
     defaultValues: { email: "", password: "" },
   });
 
   const handleSubmit = form.handleSubmit(async (values) => {
-    setError(undefined);
-
     try {
       const response = await fetch("/api/auth/login", {
         method: "POST",
@@ -47,14 +44,14 @@ export default function LoginForm({ notice }: LoginFormProps) {
           typeof body.error.message === "string"
             ? body.error.message
             : "Sign in failed. Please try again.";
-        setError(errorMessage);
+        toast.error(errorMessage);
         return;
       }
 
       router.push("/");
       router.refresh();
     } catch {
-      setError("Unable to reach the sign-in service. Please try again.");
+      toast.error("Unable to reach the sign-in service. Please try again.");
     }
   });
 
@@ -65,7 +62,6 @@ export default function LoginForm({ notice }: LoginFormProps) {
       shouldValidate: true,
     });
     form.clearErrors();
-    setError(undefined);
   };
 
   return (
@@ -81,11 +77,6 @@ export default function LoginForm({ notice }: LoginFormProps) {
         {notice ? (
           <div className="mt-5">
             <Alert role="status">{notice}</Alert>
-          </div>
-        ) : null}
-        {error ? (
-          <div className="mt-5">
-            <Alert variant="destructive">{error}</Alert>
           </div>
         ) : null}
         <form className="mt-6 space-y-4" onSubmit={handleSubmit}>
