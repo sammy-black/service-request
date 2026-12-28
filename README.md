@@ -8,10 +8,13 @@ Requirements: Node.js 22 or newer and npm.
 
 ```bash
 npm ci
+npx playwright install chromium
 npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000).
+
+Copy `.env.example` to `.env.local` to set the optional session lifetime or disable the simulator. Do not commit `.env.local`.
 
 ## Commands
 
@@ -35,9 +38,11 @@ These credentials are synthetic assessment fixtures and must not be reused outsi
 
 ## Architecture
 
-The application uses the Next.js App Router with strict TypeScript, Tailwind CSS 4, shadcn-style local UI primitives, React Hook Form with Zod validation, TanStack Query, TanStack Table v9, Vitest, React Testing Library, and Playwright. Seeded request and provider data are deterministic: 36 requests across all four statuses and 6 providers. They live in a `globalThis` in-memory store shared by route handlers. The store resets when the process restarts and requires a single server process. The protected overview provides status counts, debounced request search, URL-based status filters, sorting and pagination, provider names, and request detail pages. Admin cancellation is confirmed in a native accessible dialog, enforced again in the API, and refreshes the request list cache after success. API 401 responses clear the query cache and redirect to sign-in. The dashboard shell has a user-controlled light and dark theme. The production build uses Next.js webpack because Turbopack cannot start its helper process in the constrained build environment.
+The application uses the Next.js App Router with strict TypeScript, Tailwind CSS 4, shadcn-style local UI primitives, React Hook Form with Zod validation, TanStack Query, TanStack Table v9, React Leaflet, Vitest, React Testing Library, and Playwright. Seeded request and provider data are deterministic: 36 requests across all four statuses and 6 providers. They live in a `globalThis` in-memory store shared by route handlers and the simulator. The store resets when the process restarts and requires a single server process. The protected overview provides status counts, debounced request search, URL-based status filters, sorting and pagination, provider names, and request detail pages. Admin cancellation is confirmed in a native accessible dialog, enforced again in the API, and refreshes the request list cache after success. API 401 responses clear the query cache and redirect to sign-in. The dashboard shell has a user-controlled light and dark theme. The production build uses Next.js webpack because Turbopack cannot start its helper process in the constrained build environment.
 
 The dashboard shell follows the Cointrivio admin reference with a sidebar, sticky top bar, centered content, and a user-controlled light/dark theme. Request and provider data are managed through TanStack Query; shared client state will be limited to live connection status.
+
+The Live Map opens an authenticated Server-Sent Events stream. Its in-memory simulator updates provider coordinates every four seconds and advances a pending request to accepted every third tick when an available provider exists. PRV-205 only reports a location every fifth tick to demonstrate stale detection. Reconnection refreshes request and provider data before queued events are applied. Events are accepted only once by event ID and only when their entity version is newer than the cached version. Status changes invalidate request list queries. `SIMULATOR_ENABLED=false` disables the simulator, and the event injection route is only available when `E2E=true`. OpenStreetMap tiles require a network connection in the browser.
 
 Sessions use random opaque IDs in HttpOnly, SameSite=Lax cookies, with Secure enabled in production. `SESSION_TTL_SECONDS` controls the lifetime and defaults to 28800 seconds; valid values are from 60 to 2592000 seconds. Sign-in, sign-out, and cancellation POSTs require a same-origin `Origin` header. Pages and API routes check the session on the server, and the cancellation API independently enforces the admin role. Session records and test accounts are in memory, so sessions reset on restart and require one server process.
 
@@ -45,10 +50,10 @@ For production, credentials should be stored as salted password hashes and sessi
 
 ## Assumptions and known gaps
 
-- Phases 1 through 4 are implemented. Phase 4 adds the overview, request table, details, and cancellation flow.
-- The simulator, event stream, live provider map, stale and reconnect handling are pending Phase 5.
-- Playwright cancellation coverage, broader accessibility and responsive checks, and the clean-clone pass are pending later phases.
-- Vitest covers query validation, request list filtering and pagination, list retry recovery, status counts, details responses, provider inventory, and admin, viewer, signed-out, and non-pending cancellation outcomes.
+- Phases 1 through 5 are implemented. Phase 5 adds the simulator, authenticated event stream, guarded event application, and live provider map.
+- Playwright covers admin sign-in, pending request cancellation, the updated status, and sign-out. Broader accessibility and responsive checks and the clean-clone pass are pending later phases.
+- Vitest covers query validation, request list filtering and pagination, list retry recovery, status counts, details responses, provider inventory, cancellation outcomes, duplicate and older event rejection, and event route access/injection.
+- The simulator and event bus are process-local and intended for this single-process assessment. A horizontally scaled deployment needs a shared event broker and durable provider/request store.
 
 ## AI tools
 

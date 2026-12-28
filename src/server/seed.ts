@@ -111,4 +111,8 @@ export const createSeedData = () => ({
     ...provider,
     location: { ...provider.location },
   })),
+  events: [],
+  listeners: new Set<
+    (event: import("@/features/requests/types").RequestEvent) => void
+  >(),
 });

@@ -1,6 +1,6 @@
 "use client";
 
-import { LayoutDashboard, PanelLeft } from "lucide-react";
+import { LayoutDashboard, MapPinned, PanelLeft } from "lucide-react";
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
@@ -46,6 +46,14 @@ export function DashboardShell({
           >
             <LayoutDashboard aria-hidden="true" size={18} />
             <span className={isCollapsed ? "lg:sr-only" : ""}>Overview</span>
+          </Link>
+          <Link
+            className="mt-1 flex min-h-10 items-center gap-3 rounded-md px-3 text-sm font-medium text-(--foreground) outline-none hover:bg-(--background) focus-visible:ring-2 focus-visible:ring-(--accent)"
+            href="/live"
+            title={isCollapsed ? "Live Map" : undefined}
+          >
+            <MapPinned aria-hidden="true" size={18} />
+            <span className={isCollapsed ? "lg:sr-only" : ""}>Live Map</span>
           </Link>
         </nav>
         <div

@@ -43,7 +43,9 @@ export type RequestEvent = {
   entityId: string;
   version: number;
   timestamp: string;
-  changes: Record<string, unknown>;
+  changes:
+    | Partial<Omit<RequestRecord, "id" | "version">>
+    | Partial<Omit<Provider, "id" | "version">>;
 };
 
 export type UserRole = "admin" | "viewer";
