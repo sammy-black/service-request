@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { AppQueryProvider } from "@/components/query-provider";
 import { Toaster } from "@/components/ui/sonner";
 import "./globals.css";
 
@@ -15,7 +16,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body>
-        {children}
+        <AppQueryProvider>{children}</AppQueryProvider>
         <Toaster />
       </body>
     </html>

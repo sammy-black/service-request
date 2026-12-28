@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import LogoutButton from "@/features/auth/logout-button";
+import { DashboardShell } from "@/features/requests/dashboard-shell";
+import { RequestsDashboard } from "@/features/requests/requests-dashboard";
 import { getSessionCookieName, getSessionUser } from "@/server/session";
 
 export default async function HomePage() {
@@ -11,21 +12,8 @@ export default async function HomePage() {
   if (!user) redirect(sessionId ? "/login?message=session-expired" : "/login");
 
   return (
-    <main className="min-h-screen p-8 sm:p-10">
-      <div className="mx-auto flex max-w-5xl items-center justify-between gap-4">
-        <div>
-          <p className="text-sm text-(--muted)">Signed in as {user.role}</p>
-          <h1 className="mt-1 text-2xl font-semibold">Welcome, {user.name}</h1>
-        </div>
-        <LogoutButton />
-      </div>
-      <section className="mx-auto mt-8 max-w-5xl rounded-xl border border-(--border) bg-(--surface) p-6">
-        <h2 className="text-lg font-semibold">Service Request Operations</h2>
-        <p className="mt-2 text-sm text-(--muted)">
-          Your protected dashboard shell is ready. Request monitoring views are
-          coming in the next phase.
-        </p>
-      </section>
-    </main>
+    <DashboardShell user={user}>
+      <RequestsDashboard role={user.role} />
+    </DashboardShell>
   );
 }

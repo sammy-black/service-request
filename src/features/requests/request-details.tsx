@@ -1,0 +1,138 @@
+"use client";
+
+import { useQuery } from "@tanstack/react-query";
+import Link from "next/link";
+import { Alert } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { apiRequest } from "@/lib/api-client";
+import { queryKeys } from "@/lib/query-keys";
+import type {
+  Provider,
+  RequestRecord,
+  UserRole,
+} from "@/features/requests/types";
+import { CancelRequestButton } from "@/features/requests/cancel-request-button";
+import { StatusBadge } from "@/features/requests/status-badge";
+
+const dateFormatter = new Intl.DateTimeFormat(undefined, {
+  dateStyle: "full",
+  timeStyle: "short",
+});
+
+const DetailValue = ({
+  label,
+  children,
+}: {
+  label: string;
+  children: React.ReactNode;
+}) => (
+  <div className="rounded-lg border border-(--border) p-4">
+    <dt className="text-xs font-medium tracking-wide text-(--muted) uppercase">
+      {label}
+    </dt>
+    <dd className="mt-2 text-sm font-medium">{children}</dd>
+  </div>
+);
+
+export function RequestDetails({ id, role }: { id: string; role: UserRole }) {
+  const requestQuery = useQuery({
+    queryKey: queryKeys.requestDetail(id),
+    queryFn: () => apiRequest<RequestRecord>(`/api/requests/${id}`),
+  });
+  const providersQuery = useQuery({
+    queryKey: queryKeys.providers,
+    queryFn: () => apiRequest<{ items: Provider[] }>("/api/providers"),
+  });
+
+  if (requestQuery.isPending) {
+    return (
+      <p
+        aria-live="polite"
+        className="rounded-xl border border-(--border) bg-(--surface) p-6 text-sm text-(--muted)"
+      >
+        Loading request details…
+      </p>
+    );
+  }
+
+  if (requestQuery.isError) {
+    return (
+      <div className="rounded-xl border border-(--border) bg-(--surface) p-6">
+        <Alert variant="destructive">
+          Could not load this request. Check your connection and retry.
+        </Alert>
+        <Button
+          className="mt-3"
+          onClick={() => void requestQuery.refetch()}
+          type="button"
+          variant="outline"
+        >
+          Retry
+        </Button>
+      </div>
+    );
+  }
+
+  const request = requestQuery.data;
+  const providerName = providersQuery.data?.items.find(
+    (provider) => provider.id === request.providerId,
+  )?.name;
+
+  return (
+    <div>
+      <Link
+        className="text-sm font-medium text-(--accent) underline-offset-4 hover:underline"
+        href="/"
+      >
+        ← Back to requests
+      </Link>
+      <div className="mt-5 mb-6 flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <p className="text-sm font-medium text-(--accent)">REQUEST DETAILS</p>
+          <h1 className="mt-1 text-2xl font-semibold sm:text-3xl">
+            {request.id}
+          </h1>
+          <p className="mt-2 text-sm text-(--muted)">
+            Service request for {request.customerName}
+          </p>
+        </div>
+        {role === "admin" ? <CancelRequestButton request={request} /> : null}
+      </div>
+
+      <section
+        aria-label="Request information"
+        className="rounded-xl border border-(--border) bg-(--surface) p-4 shadow-sm sm:p-6"
+      >
+        <h2 className="text-lg font-semibold">Request information</h2>
+        <dl className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          <DetailValue label="Status">
+            <StatusBadge status={request.status} />
+          </DetailValue>
+          <DetailValue label="Customer">{request.customerName}</DetailValue>
+          <DetailValue label="Provider">
+            {providerName ?? request.providerId ?? "Unassigned"}
+          </DetailValue>
+          <DetailValue label="Pickup coordinates">
+            {request.pickup.lat.toFixed(5)}, {request.pickup.lng.toFixed(5)}
+          </DetailValue>
+          <DetailValue label="Destination coordinates">
+            {request.destination.lat.toFixed(5)},{" "}
+            {request.destination.lng.toFixed(5)}
+          </DetailValue>
+          <DetailValue label="Record version">{request.version}</DetailValue>
+          <DetailValue label="Created">
+            {dateFormatter.format(new Date(request.createdAt))}
+          </DetailValue>
+          <DetailValue label="Last updated">
+            {dateFormatter.format(new Date(request.updatedAt))}
+          </DetailValue>
+        </dl>
+      </section>
+      {providersQuery.isError ? (
+        <p className="mt-3 text-sm text-(--muted)">
+          Provider names are temporarily unavailable.
+        </p>
+      ) : null}
+    </div>
+  );
+}
