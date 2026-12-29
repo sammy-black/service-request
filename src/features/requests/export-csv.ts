@@ -2,9 +2,10 @@ import type { RequestRecord } from "@/features/requests/types";
 
 const csvCell = (value: string | number) => {
   const stringValue = String(value);
-  const safeValue = /^[\s]*[=+\-@]/.test(stringValue)
-    ? `'${stringValue}`
-    : stringValue;
+  const safeValue =
+    typeof value === "string" && /^[\s]*[=+\-@]/.test(stringValue)
+      ? `'${stringValue}`
+      : stringValue;
   return `"${safeValue.replaceAll('"', '""')}"`;
 };
 

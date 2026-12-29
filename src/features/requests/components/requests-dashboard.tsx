@@ -140,7 +140,7 @@ export function RequestsDashboard({
     link.href = fileUrl;
     link.download = `service-requests-${new Date().toISOString().slice(0, 10)}.csv`;
     link.click();
-    URL.revokeObjectURL(fileUrl);
+    window.setTimeout(() => URL.revokeObjectURL(fileUrl), 1_000);
   };
 
   const statusCounts = requestsQuery.data?.statusCounts;
