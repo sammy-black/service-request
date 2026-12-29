@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { clusterProviders } from "@/features/realtime/cluster-providers";
-import type { Provider } from "@/features/requests/types";
+import { clusterProviders } from "@/features/providers/cluster-providers";
+import type { Provider } from "@/features/providers/types";
 
 const provider = (id: string, longitude: number): Provider => ({
   id,

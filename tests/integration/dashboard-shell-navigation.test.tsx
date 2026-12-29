@@ -1,12 +1,12 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { DashboardShell } from "@/features/requests/components/dashboard-shell";
+import { DashboardShell } from "@/components/layout/dashboard-shell";
 
 const { usePathnameMock } = vi.hoisted(() => ({ usePathnameMock: vi.fn() }));
 
 vi.mock("next/navigation", () => ({ usePathname: usePathnameMock }));
-vi.mock("@/features/requests/components/theme-toggle", () => ({
+vi.mock("@/components/layout/theme-toggle", () => ({
   ThemeToggle: () => null,
 }));
 vi.mock("@/features/realtime/components/notification-bell", () => ({

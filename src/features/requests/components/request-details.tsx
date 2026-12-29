@@ -6,7 +6,6 @@ import Link from "next/link";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { queryKeys } from "@/lib/query-keys";
-import type { Provider } from "@/features/providers/types";
 import type { UserRole } from "@/features/auth/types";
 import { CancelRequestButton } from "@/features/requests/components/cancel-request-button";
 import { StatusBadge } from "@/features/requests/components/status-badge";

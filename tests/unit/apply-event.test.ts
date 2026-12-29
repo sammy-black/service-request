@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { RequestEvent, RequestRecord } from "@/features/requests/types";
+import type { RequestRecord } from "@/features/requests/types";
+import type { RequestEvent } from "@/features/realtime/types";
 import { applyEventToEntity } from "@/features/realtime/apply-event";
 
 const request: RequestRecord = {

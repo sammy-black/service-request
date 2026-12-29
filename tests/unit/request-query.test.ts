@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { requestListQuerySchema } from "@/lib/schemas";
+import { requestListQuerySchema } from "@/features/requests/schemas";
 
 describe("requestListQuerySchema", () => {
   it("applies list defaults", () => {

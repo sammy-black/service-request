@@ -1,5 +1,6 @@
 import { type Coordinates } from "@/lib/types";
 import { type Provider } from "@/features/providers/types";
+import type { RequestEvent } from "@/features/realtime/types";
 import {
   type RequestRecord,
   type RequestStatus,
@@ -124,7 +125,5 @@ export const createSeedData = () => ({
     location: { ...provider.location },
   })),
   events: [],
-  listeners: new Set<
-    (event: import("@/features/requests/types").RequestEvent) => void
-  >(),
+  listeners: new Set<(event: RequestEvent) => void>(),
 });
