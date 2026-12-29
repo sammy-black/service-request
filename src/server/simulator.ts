@@ -1,4 +1,5 @@
 import type {
+  Coordinates,
   Provider,
   RequestEvent,
   RequestRecord,
@@ -11,6 +12,7 @@ type GlobalWithSimulator = typeof globalThis & {
 
 const globalWithSimulator = globalThis as GlobalWithSimulator;
 let tick = 0;
+const providerAnchors = new Map<string, Coordinates>();
 
 const makeEvent = <T extends "provider" | "request">(
   entityType: T,
@@ -32,13 +34,14 @@ export const runSimulatorTick = (): void => {
   const providers = getAllProviders();
   providers.forEach((provider, index) => {
     if (provider.id === "PRV-205" && tick % 5 !== 0) return;
+    const anchor = providerAnchors.get(provider.id) ?? {
+      ...provider.location,
+    };
+    providerAnchors.set(provider.id, anchor);
+    const phase = tick * 0.35 + index;
     const location = {
-      lat: Number(
-        (provider.location.lat + (index % 2 ? 0.0004 : -0.0003)).toFixed(4),
-      ),
-      lng: Number(
-        (provider.location.lng + (index % 2 ? -0.0002 : 0.0003)).toFixed(4),
-      ),
+      lat: Number((anchor.lat + Math.sin(phase) * 0.0012).toFixed(4)),
+      lng: Number((anchor.lng + Math.cos(phase) * 0.0012).toFixed(4)),
     };
     provider.location = location;
     provider.lastLocationAt = new Date().toISOString();

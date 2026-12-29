@@ -1,4 +1,5 @@
 import {
+  type Coordinates,
   type Provider,
   type RequestRecord,
   type RequestStatus,
@@ -6,12 +7,27 @@ import {
 
 const seedBaseTime = Date.UTC(2026, 11, 28, 12, 0, 0);
 
+const serviceLocations: Coordinates[] = [
+  { lat: 6.6152, lng: 3.3231 },
+  { lat: 6.6018, lng: 3.3515 },
+  { lat: 6.5831, lng: 3.3384 },
+  { lat: 6.5714, lng: 3.3292 },
+  { lat: 6.5598, lng: 3.3506 },
+  { lat: 6.5472, lng: 3.3358 },
+  { lat: 6.5321, lng: 3.3517 },
+  { lat: 6.5208, lng: 3.3675 },
+  { lat: 6.5093, lng: 3.3541 },
+  { lat: 6.4984, lng: 3.3447 },
+  { lat: 6.4906, lng: 3.3595 },
+  { lat: 6.5408, lng: 3.3692 },
+];
+
 const providers: Provider[] = [
   {
     id: "PRV-201",
     name: "Amina Yusuf",
     status: "available",
-    location: { lat: 6.5244, lng: 3.3792 },
+    location: { lat: 6.6018, lng: 3.3515 },
     lastLocationAt: "2026-12-28T11:59:40.000Z",
     version: 1,
   },
@@ -19,7 +35,7 @@ const providers: Provider[] = [
     id: "PRV-202",
     name: "Chidi Eze",
     status: "busy",
-    location: { lat: 6.6018, lng: 3.3515 },
+    location: { lat: 6.5598, lng: 3.3506 },
     lastLocationAt: "2026-12-28T11:59:42.000Z",
     version: 1,
   },
@@ -27,7 +43,7 @@ const providers: Provider[] = [
     id: "PRV-203",
     name: "Tunde Adebayo",
     status: "available",
-    location: { lat: 6.4474, lng: 3.3903 },
+    location: { lat: 6.5208, lng: 3.3675 },
     lastLocationAt: "2026-12-28T11:59:45.000Z",
     version: 1,
   },
@@ -35,7 +51,7 @@ const providers: Provider[] = [
     id: "PRV-204",
     name: "Ngozi Okafor",
     status: "busy",
-    location: { lat: 6.4654, lng: 3.4064 },
+    location: { lat: 6.4984, lng: 3.3447 },
     lastLocationAt: "2026-12-28T11:59:48.000Z",
     version: 1,
   },
@@ -43,7 +59,7 @@ const providers: Provider[] = [
     id: "PRV-205",
     name: "Femi Balogun",
     status: "offline",
-    location: { lat: 6.5832, lng: 3.3171 },
+    location: { lat: 6.6152, lng: 3.3231 },
     lastLocationAt: "2026-12-28T11:59:51.000Z",
     version: 1,
   },
@@ -51,7 +67,7 @@ const providers: Provider[] = [
     id: "PRV-206",
     name: "Zainab Bello",
     status: "available",
-    location: { lat: 6.4281, lng: 3.4219 },
+    location: { lat: 6.5408, lng: 3.3692 },
     lastLocationAt: "2026-12-28T11:59:54.000Z",
     version: 1,
   },
@@ -88,13 +104,9 @@ const createRequest = (index: number): RequestRecord => {
     ][index % 12],
     providerId,
     status,
-    pickup: {
-      lat: Number((6.39 + ((index * 13) % 28) / 100).toFixed(4)),
-      lng: Number((3.31 + ((index * 7) % 24) / 100).toFixed(4)),
-    },
+    pickup: { ...serviceLocations[index % serviceLocations.length] },
     destination: {
-      lat: Number((6.41 + ((index * 9) % 26) / 100).toFixed(4)),
-      lng: Number((3.33 + ((index * 11) % 22) / 100).toFixed(4)),
+      ...serviceLocations[(index * 5 + 3) % serviceLocations.length],
     },
     createdAt,
     updatedAt:
