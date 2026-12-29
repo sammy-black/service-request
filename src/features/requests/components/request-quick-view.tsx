@@ -1,9 +1,8 @@
 "use client";
 
 import { format } from "date-fns";
-import { Eye, X } from "lucide-react";
+import { X } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -34,24 +33,16 @@ function QuickViewValue({
 export function RequestQuickView({
   request,
   providerName,
+  open,
+  onOpenChange,
 }: {
   request: RequestRecord;
   providerName?: string;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
 }) {
-  const [open, setOpen] = useState(false);
-
   return (
-    <Dialog onOpenChange={setOpen} open={open}>
-      <Button
-        aria-label={`View ${request.id}`}
-        className="min-h-9 gap-2 px-3"
-        onClick={() => setOpen(true)}
-        type="button"
-        variant="outline"
-      >
-        <Eye aria-hidden="true" className="size-4" />
-        View
-      </Button>
+    <Dialog onOpenChange={onOpenChange} open={open}>
       <DialogContent>
         <DialogHeader className="pr-9">
           <DialogTitle>{request.id}</DialogTitle>
@@ -62,7 +53,7 @@ export function RequestQuickView({
         <Button
           aria-label="Close request details"
           className="absolute top-3 right-3 size-9 min-h-9 px-0"
-          onClick={() => setOpen(false)}
+          onClick={() => onOpenChange(false)}
           type="button"
           variant="outline"
         >
@@ -94,7 +85,7 @@ export function RequestQuickView({
         </dl>
         <DialogFooter>
           <Button
-            onClick={() => setOpen(false)}
+            onClick={() => onOpenChange(false)}
             type="button"
             variant="outline"
           >
@@ -103,7 +94,7 @@ export function RequestQuickView({
           <Link
             className="inline-flex min-h-10 items-center justify-center rounded-md bg-(--accent) px-4 text-sm font-medium text-white outline-none hover:opacity-90 focus-visible:ring-2 focus-visible:ring-(--accent)"
             href={`/requests/${request.id}`}
-            onClick={() => setOpen(false)}
+            onClick={() => onOpenChange(false)}
           >
             Open full details
           </Link>

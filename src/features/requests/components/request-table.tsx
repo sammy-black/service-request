@@ -7,7 +7,7 @@ import {
 } from "@tanstack/react-table";
 import { format } from "date-fns";
 import Link from "next/link";
-import { Maximize2, Minimize2, Search } from "lucide-react";
+import { Eye, Maximize2, Minimize2, Search } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -90,6 +90,8 @@ export function RequestTable({
   const tableSectionRef = useRef<HTMLElement | null>(null);
   const searchDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [quickViewRequest, setQuickViewRequest] =
+    useState<RequestRecord | null>(null);
 
   useEffect(
     () => () => {
@@ -158,14 +160,16 @@ export function RequestTable({
           header: "Actions",
           cell: ({ row }) => (
             <div className="flex items-center gap-2">
-              <RequestQuickView
-                providerName={
-                  row.original.providerId
-                    ? providerNames.get(row.original.providerId)
-                    : undefined
-                }
-                request={row.original}
-              />
+              <Button
+                aria-label={`View ${row.original.id}`}
+                className="min-h-9 gap-2 px-3"
+                onClick={() => setQuickViewRequest(row.original)}
+                type="button"
+                variant="outline"
+              >
+                <Eye aria-hidden="true" className="size-4" />
+                View
+              </Button>
               {role === "admin" && row.original.status === "pending" ? (
                 <CancelRequestButton
                   compact
@@ -413,6 +417,20 @@ export function RequestTable({
             </Button>
           </div>
         </div>
+      ) : null}
+      {quickViewRequest ? (
+        <RequestQuickView
+          onOpenChange={(open) => {
+            if (!open) setQuickViewRequest(null);
+          }}
+          open
+          providerName={
+            quickViewRequest.providerId
+              ? providerNames.get(quickViewRequest.providerId)
+              : undefined
+          }
+          request={quickViewRequest}
+        />
       ) : null}
     </section>
   );
