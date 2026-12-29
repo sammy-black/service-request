@@ -6,6 +6,7 @@ import Link from "next/link";
 import { apiRequest } from "@/lib/api-client";
 import { queryKeys } from "@/lib/query-keys";
 import { RequestTable } from "@/features/requests/components/request-table";
+import { RequestStatusChart } from "@/features/requests/components/request-status-chart";
 import { requestsToCsv } from "@/features/requests/export-csv";
 import {
   REQUEST_STATUSES,
@@ -162,26 +163,29 @@ export function RequestsDashboard({
       </div>
 
       {showSummary ? (
-        <section
-          aria-label="Request totals"
-          className="grid grid-cols-2 gap-3 xl:grid-cols-4"
-        >
-          {summaryStatuses.map((item) => (
-            <Link
-              aria-label={`View ${statusLabels[item].toLowerCase()} requests`}
-              className={`rounded-xl border bg-(--surface) p-4 text-left transition-colors outline-none hover:border-(--accent) focus-visible:ring-2 focus-visible:ring-(--accent) ${status === item ? "border-(--accent)" : "border-(--border)"}`}
-              href={`/requests?status=${item}`}
-              key={item}
-            >
-              <span className="text-sm text-(--muted)">
-                {statusLabels[item]}
-              </span>
-              <span className="mt-2 block text-2xl font-semibold tabular-nums">
-                {requestsQuery.isPending ? "—" : (statusCounts?.[item] ?? 0)}
-              </span>
-            </Link>
-          ))}
-        </section>
+        <>
+          <section
+            aria-label="Request totals"
+            className="grid grid-cols-2 gap-3 xl:grid-cols-4"
+          >
+            {summaryStatuses.map((item) => (
+              <Link
+                aria-label={`View ${statusLabels[item].toLowerCase()} requests`}
+                className={`rounded-xl border bg-(--surface) p-4 text-left transition-colors outline-none hover:border-(--accent) focus-visible:ring-2 focus-visible:ring-(--accent) ${status === item ? "border-(--accent)" : "border-(--border)"}`}
+                href={`/requests?status=${item}`}
+                key={item}
+              >
+                <span className="text-sm text-(--muted)">
+                  {statusLabels[item]}
+                </span>
+                <span className="mt-2 block text-2xl font-semibold tabular-nums">
+                  {requestsQuery.isPending ? "—" : (statusCounts?.[item] ?? 0)}
+                </span>
+              </Link>
+            ))}
+          </section>
+          {statusCounts ? <RequestStatusChart counts={statusCounts} /> : null}
+        </>
       ) : null}
 
       <RequestTable
