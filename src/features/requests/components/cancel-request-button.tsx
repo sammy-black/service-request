@@ -6,7 +6,8 @@ import { Button } from "@/components/ui/button";
 import { ConfirmationDialog } from "@/components/ui/confirmation-dialog";
 import { apiRequest } from "@/lib/api-client";
 import { queryKeys } from "@/lib/query-keys";
-import type { RequestRecord, UserRole } from "@/features/requests/types";
+import type { RequestRecord } from "@/features/requests/types";
+import type { UserRole } from "@/features/auth/types";
 
 export function CancelRequestButton({
   request,

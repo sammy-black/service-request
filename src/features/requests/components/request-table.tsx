@@ -22,12 +22,9 @@ import {
 import { RequestQuickView } from "@/features/requests/components/request-quick-view";
 import { StatusBadge } from "@/features/requests/components/status-badge";
 import { CancelRequestButton } from "@/features/requests/components/cancel-request-button";
-import type {
-  RequestRecord,
-  RequestStatus,
-  UserRole,
-} from "@/features/requests/types";
-import type { RequestListQuery } from "@/lib/schemas";
+import type { RequestRecord, RequestStatus } from "@/features/requests/types";
+import type { UserRole } from "@/features/auth/types";
+import type { RequestListQuery } from "@/features/requests/schemas";
 
 const requestTableFeatures = tableFeatures({});
 const requestColumnHelper = createColumnHelper<
@@ -340,7 +337,7 @@ export function RequestTable({
         </div>
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[850px] border-collapse text-left text-sm">
+          <table className="w-full min-w-212.5 border-collapse text-left text-sm">
             <thead className="bg-(--background) text-xs tracking-wide text-(--muted) uppercase">
               {table.getHeaderGroups().map((headerGroup) => (
                 <tr key={headerGroup.id}>

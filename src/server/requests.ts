@@ -3,7 +3,7 @@ import {
   type RequestListResult,
   type RequestRecord,
 } from "@/features/requests/types";
-import type { RequestListQuery } from "@/lib/schemas";
+import type { RequestListQuery } from "@/features/requests/schemas";
 import { getAllRequests } from "@/server/store";
 
 const compareValues = (left: string, right: string) =>

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { loginSchema } from "@/lib/schemas";
+import { loginSchema } from "@/features/auth/schemas";
 import { errorResponse } from "@/server/errors";
 import { hasSameOrigin } from "@/server/origin";
 import {

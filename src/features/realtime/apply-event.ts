@@ -1,4 +1,4 @@
-import type { RequestEvent } from "@/features/requests/types";
+import type { RequestEvent } from "@/features/realtime/types";
 
 export type EventApplication<T> = {
   entity: T | undefined;

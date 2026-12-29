@@ -2,12 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
+import type { RequestEvent } from "@/features/realtime/types";
 import type {
-  RequestEvent,
   RequestListResult,
-  Provider,
   RequestRecord,
 } from "@/features/requests/types";
+import type { Provider } from "@/features/providers/types";
 import { applyEventToEntity } from "@/features/realtime/apply-event";
 import {
   createRealtimeNotification,
@@ -15,6 +15,7 @@ import {
 } from "@/features/realtime/notifications";
 import { queryKeys } from "@/lib/query-keys";
 import { apiRequest } from "@/lib/api-client";
+import { fetchProviders } from "@/features/providers/api";
 
 export type ConnectionState = "connected" | "reconnecting" | "disconnected";
 
@@ -129,7 +130,7 @@ export const useLiveEvents = () => {
         }),
         queryClient.fetchQuery({
           queryKey: queryKeys.providers,
-          queryFn: () => apiRequest<{ items: Provider[] }>("/api/providers"),
+          queryFn: fetchProviders,
         }),
       ]).then(() => {
         ready = true;

@@ -1,4 +1,4 @@
-import type { RequestListQuery } from "@/lib/schemas";
+import type { RequestListQuery } from "@/features/requests/schemas";
 
 export const queryKeys = {
   requests: ["requests"] as const,

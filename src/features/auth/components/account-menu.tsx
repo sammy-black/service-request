@@ -1,7 +1,7 @@
 "use client";
 
 import { Popover } from "@base-ui/react/popover";
-import type { User } from "@/features/requests/types";
+import type { User } from "@/features/auth/types";
 import LogoutButton from "@/features/auth/components/logout-button";
 
 export function AccountMenu({

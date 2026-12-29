@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
-import type { User } from "@/features/requests/types";
-import { sessionTtlSchema } from "@/lib/schemas";
+import type { User } from "@/features/auth/types";
+import { sessionTtlSchema } from "@/features/auth/schemas";
 
 type SessionRecord = {
   userId: string;

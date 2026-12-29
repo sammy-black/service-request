@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { requestListQuerySchema } from "@/lib/schemas";
+import { requestListQuerySchema } from "@/features/requests/schemas";
 import { errorResponse } from "@/server/errors";
 import { getSessionCookieName, getSessionUser } from "@/server/session";
 import { listRequests } from "@/server/requests";

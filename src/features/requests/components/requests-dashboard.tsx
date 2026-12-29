@@ -3,21 +3,21 @@
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
 import Link from "next/link";
-import { apiRequest } from "@/lib/api-client";
 import { queryKeys } from "@/lib/query-keys";
 import { RequestTable } from "@/features/requests/components/request-table";
 import { RequestStatusChart } from "@/features/requests/components/request-status-chart";
 import { requestsToCsv } from "@/features/requests/export-csv";
 import {
   REQUEST_STATUSES,
-  type Provider,
   type RequestRecord,
   type RequestListResult,
   type RequestStatus,
 } from "@/features/requests/types";
-import type { RequestListQuery } from "@/lib/schemas";
-import type { UserRole } from "@/features/requests/types";
+import type { RequestListQuery } from "@/features/requests/schemas";
+import type { UserRole } from "@/features/auth/types";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { fetchProviders } from "@/features/providers/api";
+import { fetchRequests } from "@/features/requests/api";
 
 const statusLabels: Record<RequestStatus, string> = {
   pending: "Pending",
@@ -81,12 +81,12 @@ export function RequestsDashboard({
       for (const [key, value] of Object.entries(listQuery)) {
         if (value !== undefined && value !== "") query.set(key, String(value));
       }
-      return apiRequest<RequestListResult>(`/api/requests?${query}`);
+      return fetchRequests(query);
     },
   });
   const providersQuery = useQuery({
     queryKey: queryKeys.providers,
-    queryFn: () => apiRequest<{ items: Provider[] }>("/api/providers"),
+    queryFn: fetchProviders,
   });
   const providerNames = useMemo(
     () =>
@@ -124,9 +124,7 @@ export function RequestsDashboard({
       });
       if (search) query.set("search", search);
       if (status) query.set("status", status);
-      const result = await apiRequest<RequestListResult>(
-        `/api/requests?${query}`,
-      );
+      const result = await fetchRequests(query);
       exportedRequests.push(...result.items);
       totalPages = result.page.totalPages;
       currentPage += 1;

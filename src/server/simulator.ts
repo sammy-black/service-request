@@ -1,9 +1,7 @@
-import type {
-  Coordinates,
-  Provider,
-  RequestEvent,
-  RequestRecord,
-} from "@/features/requests/types";
+import type { Coordinates } from "@/lib/types";
+import type { Provider } from "@/features/providers/types";
+import type { RequestEvent } from "@/features/realtime/types";
+import type { RequestRecord } from "@/features/requests/types";
 import { getAllProviders, getAllRequests, publishEvent } from "@/server/store";
 
 type GlobalWithSimulator = typeof globalThis & {

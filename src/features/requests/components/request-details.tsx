@@ -5,15 +5,13 @@ import { format } from "date-fns";
 import Link from "next/link";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { apiRequest } from "@/lib/api-client";
 import { queryKeys } from "@/lib/query-keys";
-import type {
-  Provider,
-  RequestRecord,
-  UserRole,
-} from "@/features/requests/types";
+import type { Provider } from "@/features/providers/types";
+import type { UserRole } from "@/features/auth/types";
 import { CancelRequestButton } from "@/features/requests/components/cancel-request-button";
 import { StatusBadge } from "@/features/requests/components/status-badge";
+import { fetchProviders } from "@/features/providers/api";
+import { fetchRequest } from "@/features/requests/api";
 
 const DetailValue = ({
   label,
@@ -33,11 +31,11 @@ const DetailValue = ({
 export function RequestDetails({ id, role }: { id: string; role: UserRole }) {
   const requestQuery = useQuery({
     queryKey: queryKeys.requestDetail(id),
-    queryFn: () => apiRequest<RequestRecord>(`/api/requests/${id}`),
+    queryFn: () => fetchRequest(id),
   });
   const providersQuery = useQuery({
     queryKey: queryKeys.providers,
-    queryFn: () => apiRequest<{ items: Provider[] }>("/api/providers"),
+    queryFn: fetchProviders,
   });
 
   if (requestQuery.isPending) {

@@ -9,7 +9,7 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { RHFFormInput } from "@/components/hook-form/rhf-form-input";
 import { Spinner } from "@/components/ui/spinner";
-import { loginSchema } from "@/lib/schemas";
+import { loginSchema } from "@/features/auth/schemas";
 
 type LoginFormProps = {
   notice?: string;

@@ -1,6 +1,6 @@
+import { type Coordinates } from "@/lib/types";
+import { type Provider } from "@/features/providers/types";
 import {
-  type Coordinates,
-  type Provider,
   type RequestRecord,
   type RequestStatus,
 } from "@/features/requests/types";

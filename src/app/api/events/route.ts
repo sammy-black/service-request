@@ -2,7 +2,7 @@ import { NextRequest } from "next/server";
 import { getSessionCookieName, getSessionUser } from "@/server/session";
 import { getEventsAfter, subscribeToEvents } from "@/server/store";
 import { startSimulator } from "@/server/simulator";
-import type { RequestEvent } from "@/features/requests/types";
+import type { RequestEvent } from "@/features/realtime/types";
 
 export const dynamic = "force-dynamic";
 

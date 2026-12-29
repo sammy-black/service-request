@@ -1,13 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import type { RequestEvent } from "@/features/requests/types";
+import type { RequestEvent } from "@/features/realtime/types";
 import { errorResponse } from "@/server/errors";
 import { getSessionCookieName, getSessionUser } from "@/server/session";
 import { publishEvent } from "@/server/store";
 import {
   providerEventChangesSchema,
   requestEventChangesSchema,
-} from "@/lib/schemas";
+} from "@/features/realtime/schemas";
 import { hasSameOrigin } from "@/server/origin";
 
 const eventSchema = z.object({

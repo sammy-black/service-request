@@ -1,5 +1,6 @@
-import type { RequestEvent } from "@/features/requests/types";
-import type { Provider, RequestRecord } from "@/features/requests/types";
+import type { RequestEvent } from "@/features/realtime/types";
+import type { Provider } from "@/features/providers/types";
+import type { RequestRecord } from "@/features/requests/types";
 import { createSeedData } from "@/server/seed";
 
 type StoreState = {
