@@ -179,33 +179,33 @@ function MapControls({ selectedProvider }: { selectedProvider?: Provider }) {
   };
 
   return (
-    <div className="absolute top-3 right-3 z-[1000] flex flex-col gap-1 rounded-xl border border-(--border) bg-(--surface) p-1 shadow-md">
+    <div className="absolute top-3 right-3 z-[1000] flex flex-col gap-1 rounded-xl border border-slate-300 bg-white p-1 shadow-lg">
       <Button
         aria-label="Recenter on selected provider"
-        className="size-10 min-h-10 px-0"
+        className="size-11 min-h-11 border-slate-400 bg-white px-0 text-slate-900 shadow-sm hover:bg-slate-100"
         onClick={recenter}
         type="button"
         variant="outline"
       >
-        <Crosshair aria-hidden="true" className="size-4" />
+        <Crosshair aria-hidden="true" className="size-5" strokeWidth={2.5} />
       </Button>
       <Button
         aria-label="Zoom in"
-        className="size-10 min-h-10 px-0"
+        className="size-11 min-h-11 border-slate-400 bg-white px-0 text-slate-900 shadow-sm hover:bg-slate-100"
         onClick={() => map.zoomIn()}
         type="button"
         variant="outline"
       >
-        <Plus aria-hidden="true" className="size-4" />
+        <Plus aria-hidden="true" className="size-5" strokeWidth={2.5} />
       </Button>
       <Button
         aria-label="Zoom out"
-        className="size-10 min-h-10 px-0"
+        className="size-11 min-h-11 border-slate-400 bg-white px-0 text-slate-900 shadow-sm hover:bg-slate-100"
         onClick={() => map.zoomOut()}
         type="button"
         variant="outline"
       >
-        <Minus aria-hidden="true" className="size-4" />
+        <Minus aria-hidden="true" className="size-5" strokeWidth={2.5} />
       </Button>
     </div>
   );
