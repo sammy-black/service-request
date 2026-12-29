@@ -192,7 +192,7 @@ export function RequestTable({
 
   return (
     <section
-      className={`bg-(--surface) ${isFullscreen ? "h-screen w-screen overflow-auto rounded-none border-0" : "mt-6 overflow-hidden rounded-xl border border-(--border)"}`}
+      className={`min-w-0 bg-(--surface) ${isFullscreen ? "h-screen w-screen overflow-auto rounded-none border-0" : "mt-6 w-full overflow-hidden rounded-xl border border-(--border)"}`}
       ref={tableSectionRef}
     >
       <div className="flex flex-col gap-3 border-b border-(--border) p-4 sm:flex-row sm:items-center sm:justify-between">

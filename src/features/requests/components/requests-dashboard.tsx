@@ -10,7 +10,6 @@ import { requestsToCsv } from "@/features/requests/export-csv";
 import {
   REQUEST_STATUSES,
   type RequestRecord,
-  type RequestListResult,
   type RequestStatus,
 } from "@/features/requests/types";
 import type { RequestListQuery } from "@/features/requests/schemas";
@@ -150,7 +149,7 @@ export function RequestsDashboard({
   ];
 
   return (
-    <div>
+    <div className="w-full min-w-0">
       <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
         <h1 className="text-2xl font-semibold sm:text-3xl">{title}</h1>
         <p className="text-sm text-(--muted)">

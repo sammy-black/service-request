@@ -60,7 +60,7 @@ export function LiveDashboard() {
     providers.find((provider) => provider.id === selectedProviderId) ??
     providers[0];
   return (
-    <div className="mx-auto max-w-7xl">
+    <div className="w-full min-w-0">
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold sm:text-3xl">Live Map</h1>
