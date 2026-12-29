@@ -1,16 +1,21 @@
-import { forwardRef, type ComponentPropsWithoutRef } from "react";
+import * as React from "react";
+import { Input as InputPrimitive } from "@base-ui/react/input";
+import { cn } from "cn";
 
-export type InputProps = ComponentPropsWithoutRef<"input">;
-
-export const Input = forwardRef<HTMLInputElement, InputProps>(
-  ({ className = "", type, ...props }, ref) => (
-    <input
-      {...props}
-      ref={ref}
+function Input({ className, type, ...props }: React.ComponentProps<"input">) {
+  return (
+    <InputPrimitive
       type={type}
-      className={`min-h-11 w-full rounded-md border border-(--border) bg-transparent px-3 text-sm transition-colors outline-none placeholder:text-(--muted) focus-visible:ring-2 focus-visible:ring-(--accent) disabled:cursor-not-allowed disabled:opacity-60 aria-invalid:border-red-500 aria-invalid:ring-2 aria-invalid:ring-red-500/20 ${className}`}
+      data-slot="input"
+      className={cn(
+        "border-input file:text-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50 disabled:bg-input/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:bg-input/30 dark:disabled:bg-input/80 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 h-8 w-full min-w-0 rounded-lg border bg-transparent px-2.5 py-1 text-base transition-colors outline-none file:inline-flex file:h-6 file:border-0 file:bg-transparent file:text-sm file:font-medium focus-visible:ring-3 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:ring-3 md:text-sm",
+        className,
+      )}
+      {...props}
     />
-  ),
-);
+  );
+}
 
-Input.displayName = "Input";
+export type InputProps = React.ComponentProps<"input">;
+
+export { Input };

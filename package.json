@@ -20,15 +20,19 @@
     "@hookform/resolvers": "^5.9.2",
     "@tanstack/react-query": "^5.109.0",
     "@tanstack/react-table": "^9.3.8",
+    "class-variance-authority": "^0.7.1",
+    "cn": "^0.5.2",
     "date-fns": "^4.4.0",
     "leaflet": "^1.9.4",
     "lucide-react": "^1.96.0",
     "next": "^16.1.1",
+    "next-themes": "^0.4.6",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "react-hook-form": "^7.94.0",
     "react-leaflet": "^5.0.0",
     "sonner": "^2.0.8",
+    "tw-animate-css": "^1.5.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -46,6 +50,7 @@
     "jsdom": "^27.2.0",
     "prettier": "^3.7.4",
     "prettier-plugin-tailwindcss": "^0.7.2",
+    "shadcn": "^4.24.1",
     "tailwindcss": "^4.1.18",
     "typescript": "^5.9.3",
     "vitest": "^4.0.15"
