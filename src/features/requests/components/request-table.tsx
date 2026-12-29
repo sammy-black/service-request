@@ -277,6 +277,7 @@ export function RequestTable({
               )}
             </Button>
             <Button
+              className="gap-2"
               disabled={isExporting}
               onClick={() => {
                 setExportFailed(false);
