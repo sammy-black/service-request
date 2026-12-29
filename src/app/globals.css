@@ -38,6 +38,15 @@
   display: block;
 }
 
+.provider-cluster-label.leaflet-tooltip {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}
+
 * {
   box-sizing: border-box;
 }
