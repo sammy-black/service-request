@@ -96,7 +96,7 @@ export function DashboardShell({
               <Button
                 aria-expanded={!isCollapsed}
                 aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
-                className="size-11 min-h-11 shrink-0 rounded-full px-0 [&_svg]:size-[22px] [&_svg]:shrink-0"
+                className="size-11 min-h-11 shrink-0 rounded-full px-0 text-accent hover:bg-accent/10 aria-expanded:bg-accent/10 aria-expanded:text-accent [&_svg]:size-[22px] [&_svg]:shrink-0"
                 onClick={() => setIsCollapsed((current) => !current)}
                 title={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
                 type="button"
