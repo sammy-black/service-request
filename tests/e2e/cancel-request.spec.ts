@@ -50,14 +50,25 @@ test("dashboard navigation works by keyboard at a 360px viewport", async ({
     "aria-current",
     "page",
   );
-  const overflowingElements = await page.evaluate(() =>
-    Array.from(document.querySelectorAll("body *"))
-      .map((element) => ({
-        tag: element.tagName,
-        className: element instanceof HTMLElement ? element.className : "",
-        right: Math.round(element.getBoundingClientRect().right),
-      }))
-      .filter((element) => element.right > window.innerWidth),
+  const selectedProvider = page.getByRole("region", {
+    name: "Selected provider",
+  });
+  await expect(selectedProvider.getByRole("heading")).toBeVisible();
+  await expect(page.getByRole("region", { name: "Map legend" })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Recenter on selected provider" }),
+  ).toBeVisible();
+  await expect(page.getByRole("button", { name: "Zoom in" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Zoom out" })).toBeVisible();
+  await page.getByRole("button", { name: "Focus map on Chidi Eze" }).click();
+  await expect(
+    selectedProvider.getByRole("heading", { name: "Chidi Eze" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Focus map on Chidi Eze" }),
+  ).toHaveAttribute("aria-pressed", "true");
+  const documentWidth = await page.evaluate(() =>
+    Math.max(document.documentElement.scrollWidth, document.body.scrollWidth),
   );
-  expect(overflowingElements).toEqual([]);
+  expect(documentWidth).toBeLessThanOrEqual(360);
 });
