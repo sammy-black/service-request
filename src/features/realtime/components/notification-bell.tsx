@@ -30,7 +30,7 @@ export function NotificationBell() {
       <Popover.Portal>
         <Popover.Positioner
           align="end"
-          className="z-50"
+          className="z-[1100]"
           side="bottom"
           sideOffset={8}
         >

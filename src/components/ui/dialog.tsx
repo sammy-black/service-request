@@ -10,9 +10,9 @@ export function DialogContent({
 }: DialogPrimitive.Popup.Props) {
   return (
     <DialogPrimitive.Portal>
-      <DialogPrimitive.Backdrop className="data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0 fixed inset-0 z-40 bg-black/50 backdrop-blur-[2px]" />
+      <DialogPrimitive.Backdrop className="data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0 fixed inset-0 z-[2000] bg-black/50 backdrop-blur-[2px]" />
       <DialogPrimitive.Popup
-        className={`fixed top-1/2 left-1/2 z-50 grid max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-xl -translate-x-1/2 -translate-y-1/2 gap-4 overflow-y-auto rounded-xl border border-(--border) bg-(--surface) p-5 text-(--foreground) shadow-xl outline-none sm:p-6 ${className}`}
+        className={`fixed top-1/2 left-1/2 z-[2001] grid max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-xl -translate-x-1/2 -translate-y-1/2 gap-4 overflow-y-auto rounded-xl border border-(--border) bg-(--surface) p-5 text-(--foreground) shadow-xl outline-none sm:p-6 ${className}`}
         {...props}
       >
         {children}
