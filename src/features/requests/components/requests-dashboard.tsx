@@ -6,9 +6,11 @@ import Link from "next/link";
 import { apiRequest } from "@/lib/api-client";
 import { queryKeys } from "@/lib/query-keys";
 import { RequestTable } from "@/features/requests/components/request-table";
+import { requestsToCsv } from "@/features/requests/export-csv";
 import {
   REQUEST_STATUSES,
   type Provider,
+  type RequestRecord,
   type RequestListResult,
   type RequestStatus,
 } from "@/features/requests/types";
@@ -107,6 +109,39 @@ export function RequestsDashboard({
     });
   };
 
+  const exportRequests = async () => {
+    const exportedRequests: RequestRecord[] = [];
+    let currentPage = 1;
+    let totalPages = 1;
+
+    do {
+      const query = new URLSearchParams({
+        sort,
+        order,
+        page: String(currentPage),
+        pageSize: "100",
+      });
+      if (search) query.set("search", search);
+      if (status) query.set("status", status);
+      const result = await apiRequest<RequestListResult>(
+        `/api/requests?${query}`,
+      );
+      exportedRequests.push(...result.items);
+      totalPages = result.page.totalPages;
+      currentPage += 1;
+    } while (currentPage <= totalPages);
+
+    const file = new Blob([requestsToCsv(exportedRequests, providerNames)], {
+      type: "text/csv;charset=utf-8",
+    });
+    const fileUrl = URL.createObjectURL(file);
+    const link = document.createElement("a");
+    link.href = fileUrl;
+    link.download = `service-requests-${new Date().toISOString().slice(0, 10)}.csv`;
+    link.click();
+    URL.revokeObjectURL(fileUrl);
+  };
+
   const statusCounts = requestsQuery.data?.statusCounts;
   const summaryStatuses: RequestStatus[] = [
     "pending",
@@ -153,6 +188,7 @@ export function RequestsDashboard({
         items={requestsQuery.data?.items ?? []}
         isError={requestsQuery.isError}
         isPending={requestsQuery.isPending}
+        onExport={exportRequests}
         onParamsChange={updateParams}
         onRetry={() => void requestsQuery.refetch()}
         order={order}

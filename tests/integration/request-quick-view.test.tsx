@@ -25,6 +25,7 @@ describe("request quick view", () => {
     const props = {
       isError: false,
       isPending: false,
+      onExport: async () => undefined,
       onParamsChange: () => undefined,
       onRetry: () => undefined,
       order: "desc" as const,

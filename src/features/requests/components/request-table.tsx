@@ -7,7 +7,7 @@ import {
 } from "@tanstack/react-table";
 import { format } from "date-fns";
 import Link from "next/link";
-import { Eye, Maximize2, Minimize2, Search } from "lucide-react";
+import { Download, Eye, Maximize2, Minimize2, Search } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -55,6 +55,7 @@ type RequestTableProps = {
   isError: boolean;
   isPending: boolean;
   onParamsChange: (values: Record<string, string | undefined>) => void;
+  onExport: () => Promise<void>;
   onRetry: () => void;
   order: RequestListQuery["order"];
   page: number;
@@ -74,6 +75,7 @@ export function RequestTable({
   isError,
   isPending,
   onParamsChange,
+  onExport,
   onRetry,
   order,
   page,
@@ -92,6 +94,8 @@ export function RequestTable({
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [quickViewRequest, setQuickViewRequest] =
     useState<RequestRecord | null>(null);
+  const [isExporting, setIsExporting] = useState(false);
+  const [exportFailed, setExportFailed] = useState(false);
 
   useEffect(
     () => () => {
@@ -204,7 +208,7 @@ export function RequestTable({
           ) : null}
         </div>
         {showControls ? (
-          <div className="flex flex-col gap-2 sm:flex-row">
+          <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
             <div className="relative w-full sm:w-56 lg:w-72">
               <Search
                 aria-hidden="true"
@@ -272,6 +276,21 @@ export function RequestTable({
                 <Maximize2 aria-hidden="true" />
               )}
             </Button>
+            <Button
+              disabled={isExporting}
+              onClick={() => {
+                setExportFailed(false);
+                setIsExporting(true);
+                void onExport()
+                  .catch(() => setExportFailed(true))
+                  .finally(() => setIsExporting(false));
+              }}
+              type="button"
+              variant="outline"
+            >
+              <Download aria-hidden="true" className="size-4" />
+              {isExporting ? "Exporting…" : "Export CSV"}
+            </Button>
           </div>
         ) : (
           <Link
@@ -282,6 +301,14 @@ export function RequestTable({
           </Link>
         )}
       </div>
+
+      {exportFailed ? (
+        <div className="m-4">
+          <Alert variant="destructive">
+            Could not export requests. Check your connection and try again.
+          </Alert>
+        </div>
+      ) : null}
 
       {isError ? (
         <div className="p-5">
